@@ -1,0 +1,440 @@
+﻿@model web_classicô.Models.ModelViews.ReadChapterViewModel
+
+@{
+    ViewBag.Title = Model.ChapterTitle + " - " + Model.StoryTitle;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Styling cơ bản, bạn có thể tùy chỉnh thêm với CSS của mình */
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        margin: 0;
+        padding: 0;
+    }
+
+    .container {
+        max-width: 960px;
+        margin: 20px auto;
+        background-color: #fff;
+        padding: 20px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    .breadcrumb-nav {
+        background-color: #e9ecef;
+        padding: 10px 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+
+        .breadcrumb-nav a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .breadcrumb-nav span {
+            color: #6c757d;
+        }
+
+    .chapter-header {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+        .chapter-header h1 {
+            margin-bottom: 10px;
+            font-size: 2em;
+            color: #333;
+        }
+
+    .chapter-info {
+        font-size: 0.9em;
+        color: #777;
+    }
+
+    .server-options {
+        text-align: center;
+        margin: 20px 0;
+    }
+
+        .server-options .btn {
+            margin: 0 5px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .server-options .btn-server1 {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .server-options .btn-server2 {
+            background-color: #007bff;
+            color: white;
+        }
+
+    .report-issue {
+        text-align: center;
+        margin-top: 10px;
+        color: #dc3545;
+        font-weight: bold;
+    }
+
+    .navigation-hint {
+        text-align: center;
+        margin: 20px 0;
+        background-color: #eaf6ff;
+        padding: 10px;
+        border-radius: 5px;
+        border: 1px solid #cce5ff;
+        color: #004085;
+    }
+
+    .chapter-image-container {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .chapter-image {
+        max-width: 100%;
+        height: auto;
+        display: block; /* Loại bỏ khoảng trắng dưới ảnh */
+        margin: 0 auto;
+    }
+
+    .chapter-content p {
+        font-size: 1.1em;
+        line-height: 1.6;
+        color: #333;
+        white-space: pre-wrap; /* Giữ định dạng xuống dòng và khoảng trắng */
+    }
+
+    .chapter-navigation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 30px;
+        padding: 15px 0;
+        border-top: 1px solid #eee;
+        border-bottom: 1px solid #eee;
+    }
+
+        .chapter-navigation .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        .chapter-navigation .btn-prev {
+            background-color: #6c757d;
+        }
+
+            .chapter-navigation .btn-prev:hover {
+                background-color: #5a6268;
+            }
+
+        .chapter-navigation .btn-next {
+            background-color: #007bff;
+        }
+
+            .chapter-navigation .btn-next:hover {
+                background-color: #0056b3;
+            }
+
+        .chapter-navigation .chapter-selector select {
+            padding: 8px 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+
+        .chapter-navigation .btn-home,
+        .chapter-navigation .btn-follow {
+            padding: 10px 15px;
+            background-color: #17a2b8;
+            color: white;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+
+        .chapter-navigation .btn-follow {
+            background-color: #dc3545;
+        }
+
+        .chapter-navigation .btn-home:hover {
+            background-color: #138496;
+        }
+
+        .chapter-navigation .btn-follow:hover {
+            background-color: #c82333;
+        }
+
+    /* Comment Section */
+    .comment-section {
+        margin-top: 40px;
+        border-top: 1px solid #eee;
+        padding-top: 20px;
+    }
+
+        .comment-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+    .comment-form textarea {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        min-height: 80px;
+        box-sizing: border-box; /* Kể cả padding và border vào width/height */
+    }
+
+    .comment-form button {
+        background-color: #007bff;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        float: right; /* Đẩy nút sang phải */
+    }
+
+        .comment-form button:hover {
+            background-color: #0056b3;
+        }
+
+    .comments-list {
+        margin-top: 20px;
+        clear: both; /* Đảm bảo không bị float của nút bình luận */
+    }
+
+    .comment-item {
+        border: 1px solid #eee;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 15px;
+        background-color: #fcfcfc;
+    }
+
+        .comment-item .user-info {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+            .comment-item .user-info img {
+                width: 30px;
+                height: 30px;
+                border-radius: 50%;
+                margin-right: 10px;
+            }
+
+        .comment-item .comment-content {
+            margin-bottom: 10px;
+        }
+
+        .comment-item .comment-meta {
+            font-size: 0.8em;
+            color: #999;
+            text-align: right;
+        }
+
+    .no-comments {
+        text-align: center;
+        color: #888;
+        padding: 20px;
+    }
+
+    /* Message for non-logged-in users */
+    .login-prompt {
+        background-color: #fff3cd;
+        border: 1px solid #ffeeba;
+        padding: 15px;
+        border-radius: 5px;
+        color: #856404;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .chapter-content {
+        margin: 20px 0;
+    }
+
+    .chapter-image {
+        max-width: 100%;
+        height: auto;
+        margin: 10px 0;
+    }
+
+    .chapter-content p {
+        font-size: 1.2em;
+        line-height: 1.8;
+        white-space: pre-wrap;
+    }
+</style>
+
+<div class="container">
+    <div class="breadcrumb-nav">
+        <a href="@Url.Action("Index", "Home")">Trang chủ</a>
+        <span>»</span>
+        <a href="@Url.Action("Index", "DetailStory", new { id = Model.StoryId })">@Model.StoryTitle</a>
+        <span>»</span>
+        <span>Chương @Model.ChapterTitle</span>
+        <span style="float:right; color: #777;">Cập nhật lúc: @(Model.ChapterCreateDate?.ToString("yyyy-MM-dd HH:mm:ss") ?? "N/A")</span>
+    </div>
+
+    <div class="chapter-header">
+        <h1>@Model.StoryTitle - Chương @Model.ChapterTitle</h1>
+    </div>
+
+    <div class="chapter-content">
+        @if (Model.StoryTypeId == 2 && Model.ChapterImages != null && Model.ChapterImages.Any())
+        {
+            <div class="chapter-image-container">
+                @foreach (var imageUrl in Model.ChapterImages)
+                {
+                    <img src="@imageUrl" alt="@Model.ChapterTitle" class="chapter-image" />
+                }
+            </div>
+        }
+        else
+        {
+            <p>@Html.Raw(Model.ChapterContent)</p>
+        }
+    </div>
+
+    <div class="chapter-navigation">
+        <div>
+            @if (Model.PreviousChapterId.HasValue)
+            {
+                <a href="@Url.Action("Chapter", "DetailStory", new { storyId = Model.StoryId, chapterId = Model.PreviousChapterId })" class="btn btn-prev">
+                    ← Chap trước
+                </a>
+            }
+            else
+            {
+                <button class="btn btn-prev" disabled>← Chap trước</button>
+            }
+        </div>
+        <div class="chapter-selector">
+            <select onchange="location = this.value;">
+                @foreach (var item in Model.AllChapters)
+                {
+                    <option value="@Url.Action("Chapter", "DetailStory", new { storyId = Model.StoryId, chapterId = item.Value })" @(item.Selected ? "selected" : "")>
+                        @item.Text
+                    </option>
+                }
+            </select>
+        </div>
+        <div>
+            @if (Model.NextChapterId.HasValue)
+            {
+                <a href="@Url.Action("Chapter", "DetailStory", new { storyId = Model.StoryId, chapterId = Model.NextChapterId })" class="btn btn-next">
+                    Chap sau →
+                </a>
+            }
+            else
+            {
+                <button class="btn btn-next" disabled>Chap sau →</button>
+            }
+        </div>
+    </div>
+
+    <div class="comment-section">
+        <h3>Bình luận (@Model.Comments.Count)</h3>
+        @if (!Model.IsLoggedIn)
+        {
+            <div class="login-prompt">
+                Để bình luận, vui lòng <a href="@Url.Action("Login", "Account")">đăng nhập</a> hoặc <a href="@Url.Action("Register", "Account")">đăng ký</a>.
+            </div>
+        }
+        else
+        {
+            <div class="comment-form">
+                <textarea id="commentContent" placeholder="Viết bình luận của bạn..." rows="4"></textarea>
+                <button id="submitChapterComment">Gửi bình luận</button>
+            </div>
+        }
+
+        <div class="comments-list">
+            @if (Model.Comments != null && Model.Comments.Any())
+            {
+                foreach (var comment in Model.Comments)
+                {
+                    <div class="comment-item">
+                        <p class="comment-content">@comment.Content</p>
+                        <p class="comment-meta">
+                            <span class="comment-author">@comment.UserName</span>
+                            <span class="comment-date">@comment.CreatedAt.ToString("g")</span>
+                        </p>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="no-comments">Chưa có bình luận nào cho chương này.</p>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-font-awesome-kit-id.js" crossorigin="anonymous"></script>
+    <script>
+        $(document).ready(function () {
+            $('#submitChapterComment').click(function () {
+                var commentContent = $('#commentContent').val();
+                var chapterId = @Model.ChapterId;
+
+                if (!commentContent.trim()) {
+                    alert('Nội dung bình luận không được để trống.');
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("AddChapterComment", "DetailStory")',
+                    type: 'POST',
+                    data: { chapterId: chapterId, content: commentContent },
+                    success: function (response) {
+                        if (response.success) {
+                            alert(response.message);
+                            $('#commentContent').val('');
+                            location.reload(); // Tải lại trang để cập nhật bình luận
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Lỗi khi gửi bình luận: ' + error);
+                    }
+                });
+            });
+
+            $(document).on('keydown', function (e) {
+                if (e.which === 37) { // Left arrow
+                    var prevChapterLink = $('.btn-prev');
+                    if (prevChapterLink.length > 0 && !prevChapterLink.is(':disabled')) {
+                        window.location.href = prevChapterLink.attr('href');
+                    }
+                } else if (e.which === 39) { // Right arrow
+                    var nextChapterLink = $('.btn-next');
+                    if (nextChapterLink.length > 0 && !nextChapterLink.is(':disabled')) {
+                        window.location.href = nextChapterLink.attr('href');
+                    }
+                }
+            });
+        });
+    </script>
+}

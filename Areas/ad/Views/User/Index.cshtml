@@ -1,0 +1,371 @@
+﻿@model List<web_classicô.Models.ModelViews.UserMgr>
+@{
+    ViewBag.Title = "Quản lý người dùng";
+    Layout = "~/Areas/ad/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    /* Ẩn input file nhưng vẫn cho phép tương tác */
+    .hidden-file-input {
+        display: none;
+    }
+</style>
+
+<button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#createModal">
+    <i class="fas fa-plus"></i> Thêm người dùng
+</button>
+
+<table class="table table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Tên</th>
+            <th>Email</th>
+            <th>Vai trò</th>
+            <th>Điểm số</th>
+            <th>Trạng thái</th>
+            <th>Hình ảnh</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.id</td>
+                    <td>@item.name</td>
+                    <td>@item.email</td>
+                    <td>@(item.role ? "Admin" : "Người dùng")</td>
+                    <td>@item.score</td>
+                    <td>@(item.active == 1 ? "Hoạt động" : "Không hoạt động")</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.image))
+                        {
+                            <img src="@Url.Content(item.image)" alt="Ảnh người dùng" width="60" height="60" /><br />
+                        }
+                        <button type="button" class="btn btn-secondary btn-sm change-image-btn mt-2" data-id="@item.id">
+                            <i class="fas fa-camera"></i> Đổi ảnh
+                        </button>
+                        <input type="file" class="hidden-file-input" name="image" accept="image/*" data-id="@item.id">
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-warning btn-sm edit-btn" data-toggle="modal" data-target="#editModal"
+                                data-id="@item.id" data-name="@item.name" data-email="@item.email"
+                                data-role="@(item.role.ToString().ToLower())" data-score="@item.score"
+                                data-active="@item.active">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm delete-btn" data-id="@item.id">
+                            <i class="fas fa-trash"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="8" class="text-center">Không có dữ liệu.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Thêm người dùng mới</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="createForm" enctype="multipart/form-data" method="post">
+                    <div class="form-group">
+                        <label for="createName">Tên người dùng</label>
+                        <input type="text" class="form-control" id="createName" name="name" required maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="createEmail">Email</label>
+                        <input type="email" class="form-control" id="createEmail" name="email" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="createPassword">Mật khẩu</label>
+                        <input type="password" class="form-control" id="createPassword" name="password" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="createRole">Vai trò</label>
+                        <select class="form-control" id="createRole" name="role">
+                            <option value="false">Người dùng</option>
+                            <option value="true">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="createScore">Điểm số</label>
+                        <input type="number" class="form-control" id="createScore" name="score">
+                    </div>
+                    <div class="form-group">
+                        <label for="createActive">Trạng thái</label>
+                        <select class="form-control" id="createActive" name="active">
+                            <option value="1">Hoạt động</option>
+                            <option value="0">Không hoạt động</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="createImage">Hình ảnh</label>
+                        <input type="file" class="form-control" id="createImage" name="image" accept="image/*">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveCreate">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Sửa người dùng</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm" enctype="multipart/form-data">
+                    <input type="hidden" id="editId" name="id">
+                    <div class="form-group">
+                        <label for="editName">Tên người dùng</label>
+                        <input type="text" class="form-control" id="editName" name="name" required maxlength="10">
+                    </div>
+                    <div class="form-group">
+                        <label for="editEmail">Email</label>
+                        <input type="email" class="form-control" id="editEmail" name="email" required maxlength="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="editRole">Vai trò</label>
+                        <select class="form-control" id="editRole" name="role">
+                            <option value="false">Người dùng</option>
+                            <option value="true">Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editScore">Điểm số</label>
+                        <input type="number" class="form-control" id="editScore" name="score">
+                    </div>
+                    <div class="form-group">
+                        <label for="editActive">Trạng thái</label>
+                        <select class="form-control" id="editActive" name="active">
+                            <option value="1">Hoạt động</option>
+                            <option value="0">Không hoạt động</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveEdit">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section myscript {
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // Save Create
+            $('#saveCreate').click(function (e) {
+                e.preventDefault();
+                var name = $('#createName').val();
+                var email = $('#createEmail').val();
+                var password = $('#createPassword').val();
+
+                if (!name || !email || !password) {
+                    alert('Tên, email và mật khẩu không được để trống.');
+                    return;
+                }
+                if (name.length > 10) {
+                    alert('Tên không được dài quá 10 ký tự.');
+                    return;
+                }
+                if (email.length > 100) {
+                    alert('Email không được dài quá 100 ký tự.');
+                    return;
+                }
+                if (password.length > 100) {
+                    alert('Mật khẩu không được dài quá 100 ký tự.');
+                    return;
+                }
+
+                var formData = new FormData();
+                formData.append('name', name);
+                formData.append('email', email);
+                formData.append('password', password);
+                formData.append('role', $('#createRole').val() === 'true');
+                formData.append('score', $('#createScore').val());
+                formData.append('active', $('#createActive').val());
+                formData.append('image', $('#createImage')[0].files[0]);
+
+                $.ajax({
+                    url: '@Url.Action("Create", "User", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#createModal').modal('hide');
+                            $('#createForm')[0].reset();
+                            location.reload();
+                        } else {
+                            alert('Thêm thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Đã xảy ra lỗi khi thêm: ' + error);
+                    }
+                });
+            });
+
+            // Fill Edit Form
+            $('.edit-btn').click(function () {
+                $('#editId').val($(this).data('id'));
+                $('#editName').val($(this).data('name'));
+                $('#editEmail').val($(this).data('email'));
+
+                // Đặt giá trị role
+                var roleValue = String($(this).data('role'));
+                console.log('Role value from data:', roleValue);
+                if (roleValue === 'true' || roleValue === 'false') {
+                    $('#editRole').val(roleValue);
+                    console.log('Set role to:', roleValue);
+                } else {
+                    console.log('Invalid role value, defaulting to "false". Value received:', roleValue);
+                    $('#editRole').val('false');
+                }
+
+                $('#editScore').val($(this).data('score'));
+
+                // Đặt giá trị active
+                var activeValue = $(this).data('active');
+                $('#editActive').val(activeValue != null ? activeValue.toString() : "0");
+            });
+
+            // Save Edit
+            $('#saveEdit').click(function (e) {
+                e.preventDefault();
+                var name = $('#editName').val();
+                var email = $('#editEmail').val();
+
+                if (!name || !email) {
+                    alert('Tên và email không được để trống.');
+                    return;
+                }
+                if (name.length > 10) {
+                    alert('Tên không được dài quá 10 ký tự.');
+                    return;
+                }
+                if (email.length > 100) {
+                    alert('Email không được dài quá 100 ký tự.');
+                    return;
+                }
+
+                var formData = new FormData();
+                formData.append('id', $('#editId').val());
+                formData.append('name', name);
+                formData.append('email', email);
+                formData.append('role', $('#editRole').val() === 'true');
+                formData.append('score', $('#editScore').val());
+                formData.append('active', $('#editActive').val());
+
+                $.ajax({
+                    url: '@Url.Action("Edit", "User", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#editModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert('Cập nhật thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Đã xảy ra lỗi khi cập nhật: ' + error);
+                    }
+                });
+            });
+
+            // Xử lý đổi ảnh trực tiếp
+            $('.change-image-btn').on('click', function (e) {
+                e.preventDefault();
+                var $button = $(this);
+                var $fileInput = $button.next('input[type="file"]');
+                $fileInput[0].click();
+            });
+
+            $('.hidden-file-input').on('change', function () {
+                var userId = $(this).data('id');
+                var formData = new FormData();
+                formData.append('id', userId);
+                formData.append('image', this.files[0]);
+
+                for (var pair of formData.entries()) {
+                    console.log('ChangeImage FormData:', pair[0] + ': ' + (pair[1] instanceof File ? pair[1].name : pair[1]));
+                }
+
+                $.ajax({
+                    url: '@Url.Action("Edit", "User", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('Đổi ảnh thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('ChangeImage error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi đổi ảnh: ' + error);
+                    }
+                });
+            });
+
+            // Delete
+            $('.delete-btn').click(function () {
+                if (confirm('Bạn có chắc chắn muốn xóa người dùng này?')) {
+                    var id = $(this).data('id');
+                    $.ajax({
+                        url: '@Url.Action("Delete", "User", new { area = "ad" })',
+                        type: 'POST',
+                        data: JSON.stringify({ id: id }),
+                        contentType: 'application/json;charset=utf-8',
+                        success: function (response) {
+                            if (response.success) {
+                                location.reload();
+                            } else {
+                                alert('Xóa thất bại: ' + response.message);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            alert('Đã xảy ra lỗi khi xóa: ' + error);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

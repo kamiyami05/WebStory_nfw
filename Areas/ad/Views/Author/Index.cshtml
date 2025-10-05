@@ -1,0 +1,375 @@
+﻿@model List<web_classicô.Models.ModelViews.AuthorMgr>
+@{
+    ViewBag.Title = "Tác giả";
+    Layout = "~/Areas/ad/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    /* Ẩn input file nhưng vẫn cho phép tương tác */
+    .hidden-file-input {
+        display: none;
+    }
+</style>
+
+<button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#createModal">
+    <i class="fas fa-plus"></i> Thêm tác giả
+</button>
+
+<table class="table table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Tên</th>
+            <th>Thông tin</th>
+            <th>Hình ảnh</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.id</td>
+                    <td>@item.name</td>
+                    <td>
+                        <button type="button" class="btn btn-info btn-sm info-btn" data-toggle="modal" data-target="#infoModal"
+                                data-id="@item.id" data-info="@Html.Raw(item.information)">
+                            Xem chi tiết
+                        </button>
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item.image))
+                        {
+                            <img src="@Url.Content(item.image)" alt="Ảnh tác giả" width="60" height="60" /><br />
+                        }
+                        <button type="button" class="btn btn-secondary btn-sm change-image-btn mt-2" data-id="@item.id">
+                            <i class="fas fa-camera"></i> Đổi ảnh
+                        </button>
+                        <input type="file" class="hidden-file-input" name="image" accept="image/*" data-id="@item.id">
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-warning btn-sm edit-btn" data-toggle="modal" data-target="#editModal"
+                                data-id="@item.id" data-name="@item.name">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm delete-btn" data-id="@item.id">
+                            <i class="fas fa-trash"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="5" class="text-center">Không có dữ liệu.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Thêm tác giả mới</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="createForm" enctype="multipart/form-data" method="post">
+                    <div class="form-group">
+                        <label for="createName">Tên tác giả</label>
+                        <input type="text" class="form-control" id="createName" name="author.name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="createInfo">Thông tin</label>
+                        <textarea id="createInfo" name="author.information" style="width:100%; height:300px;"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="createImage">Hình ảnh</label>
+                        <input type="file" class="form-control" id="createImage" name="image" accept="image/*">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveCreate">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal (Chỉ sửa tên) -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Sửa tác giả</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editId" name="author.id">
+                    <div class="form-group">
+                        <label for="editName">Tên tác giả</label>
+                        <input type="text" class="form-control" id="editName" name="author.name" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveEdit">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Info Modal (Xem và sửa thông tin chi tiết) -->
+<div class="modal fade" id="infoModal" tabindex="-1" role="dialog" aria-labelledby="infoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="infoModalLabel">Thông tin chi tiết</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="infoForm">
+                    <input type="hidden" id="infoId" name="author.id">
+                    <div class="form-group">
+                        <label for="infoContent">Thông tin</label>
+                        <textarea id="infoContent" name="author.information" style="width:100%; height:400px;"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveInfo">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section myscript {
+    <!-- Thêm script TinyMCE -->
+    <script src="https://cdn.tiny.cloud/1/0nhzltrlklozgrz0uxg5rrbxz8bjep7y45s6uw2z37nm53cp/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // Khởi tạo TinyMCE cho Create
+            tinymce.init({
+                selector: '#createInfo',
+                plugins: [
+                    'autolink', 'link', 'lists', 'wordcount'
+                ],
+                toolbar: 'undo redo | fontsize | bold italic underline | alignleft aligncenter alignright | numlist bullist | removeformat',
+                fontsize_formats: '8pt 10pt 12pt 14pt 18pt 24pt',
+                height: 300,
+                setup: function (editor) {
+                    editor.on('init', function () {
+                        var content = $('#createInfo').val() || '';
+                        editor.setContent(content);
+                    });
+                }
+            });
+
+            // Khởi tạo TinyMCE cho Info Modal
+            tinymce.init({
+                selector: '#infoContent',
+                plugins: [
+                    'autolink', 'link', 'lists', 'wordcount'
+                ],
+                toolbar: 'undo redo | fontsize | bold italic underline | alignleft aligncenter alignright | numlist bullist | removeformat',
+                fontsize_formats: '8pt 10pt 12pt 14pt 18pt 24pt',
+                height: 400,
+                setup: function (editor) {
+                    editor.on('init', function () {
+                        var content = $('#infoContent').val() || '';
+                        editor.setContent(content);
+                    });
+                }
+            });
+
+            // Save Create
+            $('#saveCreate').click(function (e) {
+                e.preventDefault();
+                var contentCreate = tinymce.get('createInfo').getContent();
+
+                var formData = new FormData();
+                formData.append('author.name', $('#createName').val());
+                formData.append('author.information', contentCreate);
+                formData.append('image', $('#createImage')[0].files[0]);
+
+                for (var pair of formData.entries()) {
+                    console.log('Create FormData:', pair[0] + ': ' + (pair[1] instanceof File ? pair[1].name : pair[1]));
+                }
+
+                $.ajax({
+                    url: '@Url.Action("Create", "Author", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#createModal').modal('hide');
+                            $('#createForm')[0].reset();
+                            tinymce.get('createInfo').setContent('');
+                            location.reload();
+                        } else {
+                            alert('Thêm thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Create error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi thêm: ' + error);
+                    }
+                });
+            });
+
+            $('.edit-btn').click(function () {
+                $('#editId').val($(this).data('id'));
+                $('#editName').val($(this).data('name'));
+            });
+
+            $('#saveEdit').click(function (e) {
+                e.preventDefault();
+                var formData = new FormData();
+                formData.append('author.id', $('#editId').val());
+                formData.append('author.name', $('#editName').val());
+
+                for (var pair of formData.entries()) {
+                    console.log('Edit FormData:', pair[0] + ': ' + pair[1]);
+                }
+
+                $.ajax({
+                    url: '@Url.Action("Edit", "Author", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#editModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert('Cập nhật thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Edit error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi cập nhật: ' + error);
+                    }
+                });
+            });
+
+            $('.info-btn').click(function () {
+                $('#infoId').val($(this).data('id'));
+                var editorInfo = tinymce.get('infoContent');
+                editorInfo.setContent($(this).data('info') || '');
+            });
+
+            $('#saveInfo').click(function (e) {
+                e.preventDefault();
+                var contentInfo = tinymce.get('infoContent').getContent();
+
+                var formData = new FormData();
+                formData.append('author.id', $('#infoId').val());
+                formData.append('author.information', contentInfo);
+
+                for (var pair of formData.entries()) {
+                    console.log('Info FormData:', pair[0] + ': ' + (pair[1] instanceof File ? pair[1].name : pair[1]));
+                }
+
+                $.ajax({
+                    url: '@Url.Action("Edit", "Author", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#infoModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert('Cập nhật thông tin thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Info error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi cập nhật thông tin: ' + error);
+                    }
+                });
+            });
+
+            // Xử lý đổi ảnh trực tiếp
+            $('.change-image-btn').on('click', function (e) {
+                e.preventDefault();
+                var $button = $(this);
+                var $fileInput = $button.next('input[type="file"]');
+                $fileInput[0].click(); // Mở chọn file ngay lập tức
+            });
+
+            $('.hidden-file-input').on('change', function () {
+                var authorId = $(this).data('id');
+                var formData = new FormData();
+                formData.append('author.id', authorId);
+                formData.append('image', this.files[0]);
+
+                for (var pair of formData.entries()) {
+                    console.log('ChangeImage FormData:', pair[0] + ': ' + (pair[1] instanceof File ? pair[1].name : pair[1]));
+                }
+
+                $.ajax({
+                    url: '@Url.Action("Edit", "Author", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('Đổi ảnh thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('ChangeImage error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi đổi ảnh: ' + error);
+                    }
+                });
+            });
+
+            $('.delete-btn').click(function () {
+                if (confirm('Bạn có chắc chắn muốn xóa tác giả này?')) {
+                    var id = $(this).data('id');
+                    $.ajax({
+                        url: '@Url.Action("Delete", "Author", new { area = "ad" })',
+                        type: 'POST',
+                        data: JSON.stringify({ id: id }),
+                        contentType: 'application/json;charset=utf-8',
+                        success: function (response) {
+                            if (response.success) {
+                                location.reload();
+                            } else {
+                                alert('Xóa thất bại: ' + response.message);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.log('Delete error:', xhr.responseText);
+                            alert('Đã xảy ra lỗi khi xóa: ' + error);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,186 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+  <EntityContainerMapping StorageEntityContainer="web_storyModelStoreContainer" CdmEntityContainer="web_storyEntities">
+    <EntitySetMapping Name="tbl_author">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_author">
+        <MappingFragment StoreEntitySet="tbl_author">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_name" ColumnName="_name" />
+          <ScalarProperty Name="C_information" ColumnName="_information" />
+          <ScalarProperty Name="C_image" ColumnName="_image" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_category">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_category">
+        <MappingFragment StoreEntitySet="tbl_category">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_name" ColumnName="_name" />
+          <ScalarProperty Name="C_active" ColumnName="_active" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_chapter">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_chapter">
+        <MappingFragment StoreEntitySet="tbl_chapter">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_title" ColumnName="_title" />
+          <ScalarProperty Name="C_content" ColumnName="_content" />
+          <ScalarProperty Name="C_day_create" ColumnName="_day_create" />
+          <ScalarProperty Name="C_story_id" ColumnName="_story_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_chapter_comment">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_chapter_comment">
+        <MappingFragment StoreEntitySet="tbl_chapter_comment">
+          <ScalarProperty Name="C_created_at" ColumnName="C_created_at" />
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_content" ColumnName="_content" />
+          <ScalarProperty Name="C_active" ColumnName="_active" />
+          <ScalarProperty Name="C_chapter_id" ColumnName="_chapter_id" />
+          <ScalarProperty Name="C_user_id" ColumnName="_user_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_chapter_image">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_chapter_image">
+        <MappingFragment StoreEntitySet="tbl_chapter_image">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_image" ColumnName="_image" />
+          <ScalarProperty Name="C_index" ColumnName="_index" />
+          <ScalarProperty Name="C_chapter_id" ColumnName="_chapter_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_Level_user">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_Level_user">
+        <MappingFragment StoreEntitySet="tbl_Level_user">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_level" ColumnName="_level" />
+          <ScalarProperty Name="C_score_start" ColumnName="_score_start" />
+          <ScalarProperty Name="C_score_end" ColumnName="_score_end" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_status">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_status">
+        <MappingFragment StoreEntitySet="tbl_status">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_title" ColumnName="_title" />
+          <ScalarProperty Name="C_active" ColumnName="_active" />
+          <ScalarProperty Name="C_group_status_id" ColumnName="_group_status_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_story">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_story">
+        <MappingFragment StoreEntitySet="tbl_story">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_title" ColumnName="_title" />
+          <ScalarProperty Name="C_chapter_number" ColumnName="_chapter_number" />
+          <ScalarProperty Name="C_introduction" ColumnName="_introduction" />
+          <ScalarProperty Name="C_image" ColumnName="_image" />
+          <ScalarProperty Name="C_like_number" ColumnName="_like_number" />
+          <ScalarProperty Name="C_follow_number" ColumnName="_follow_number" />
+          <ScalarProperty Name="C_view_number" ColumnName="_view_number" />
+          <ScalarProperty Name="C_author_id" ColumnName="_author_id" />
+          <ScalarProperty Name="C_status_id" ColumnName="_status_id" />
+          <ScalarProperty Name="C_category_id" ColumnName="_category_id" />
+          <ScalarProperty Name="C_story_type_id" ColumnName="_story_type_id" />
+          <ScalarProperty Name="C_created_at" ColumnName="C_created_at" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_story_comment">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_story_comment">
+        <MappingFragment StoreEntitySet="tbl_story_comment">
+          <ScalarProperty Name="C_created_at" ColumnName="C_created_at" />
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_content" ColumnName="_content" />
+          <ScalarProperty Name="C_active" ColumnName="_active" />
+          <ScalarProperty Name="C_story_id" ColumnName="_story_id" />
+          <ScalarProperty Name="C_user_id" ColumnName="_user_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_story_follow">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_story_follow">
+        <MappingFragment StoreEntitySet="tbl_story_follow">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_user_id" ColumnName="_user_id" />
+          <ScalarProperty Name="C_story_id" ColumnName="_story_id" />
+          <ScalarProperty Name="day_create" ColumnName="day_create" />
+          <ScalarProperty Name="C_folow" ColumnName="_folow" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_story_like">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_story_like">
+        <MappingFragment StoreEntitySet="tbl_story_like">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_user_id" ColumnName="_user_id" />
+          <ScalarProperty Name="C_story_id" ColumnName="_story_id" />
+          <ScalarProperty Name="C_day_create" ColumnName="_day_create" />
+          <ScalarProperty Name="C_like" ColumnName="_like" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_story_schedule">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_story_schedule">
+        <MappingFragment StoreEntitySet="tbl_story_schedule">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_day" ColumnName="_day" />
+          <ScalarProperty Name="C_time" ColumnName="_time" />
+          <ScalarProperty Name="tbl_story_id" ColumnName="tbl_story_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_story_type">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_story_type">
+        <MappingFragment StoreEntitySet="tbl_story_type">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_title" ColumnName="_title" />
+          <ScalarProperty Name="C_active" ColumnName="_active" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_user">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_user">
+        <MappingFragment StoreEntitySet="tbl_user">
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+          <ScalarProperty Name="C_name" ColumnName="_name" />
+          <ScalarProperty Name="C_image" ColumnName="_image" />
+          <ScalarProperty Name="C_score" ColumnName="_score" />
+          <ScalarProperty Name="C_active" ColumnName="_active" />
+          <ScalarProperty Name="C_email" ColumnName="_email" />
+          <ScalarProperty Name="C_password" ColumnName="_password" />
+          <ScalarProperty Name="C_role" ColumnName="_role" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="tbl_history">
+      <EntityTypeMapping TypeName="web_storyModel.tbl_history">
+        <MappingFragment StoreEntitySet="tbl_history">
+          <ScalarProperty Name="C_position" ColumnName="_position" />
+          <ScalarProperty Name="C_read_time" ColumnName="_read_time" />
+          <ScalarProperty Name="C_chapter_id" ColumnName="_chapter_id" />
+          <ScalarProperty Name="C_story_id" ColumnName="_story_id" />
+          <ScalarProperty Name="C_user_id" ColumnName="_user_id" />
+          <ScalarProperty Name="C_id" ColumnName="_id" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="sysdiagrams">
+      <EntityTypeMapping TypeName="web_storyModel.sysdiagram">
+        <MappingFragment StoreEntitySet="sysdiagrams">
+          <ScalarProperty Name="definition" ColumnName="definition" />
+          <ScalarProperty Name="version" ColumnName="version" />
+          <ScalarProperty Name="diagram_id" ColumnName="diagram_id" />
+          <ScalarProperty Name="principal_id" ColumnName="principal_id" />
+          <ScalarProperty Name="name" ColumnName="name" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+  </EntityContainerMapping>
+</Mapping>

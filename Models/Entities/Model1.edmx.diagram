@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="adffc57cb877457fa5a724c7d277f8c1" Name="Diagram1" ZoomLevel="65">
+        <EntityTypeShape EntityType="web_storyModel.tbl_author" Width="1.5" PointX="0.75" PointY="9.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_category" Width="1.5" PointX="0.75" PointY="6.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_chapter" Width="1.5" PointX="5" PointY="8" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_chapter_comment" Width="1.5" PointX="6.875" PointY="8" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_chapter_image" Width="1.5" PointX="6.75" PointY="11" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_Level_user" Width="1.5" PointX="5.75" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_status" Width="1.5" PointX="0.75" PointY="12.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_story" Width="1.5" PointX="3" PointY="8" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_story_comment" Width="1.5" PointX="5" PointY="10.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_story_follow" Width="1.5" PointX="8.625" PointY="11" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_story_like" Width="1.5" PointX="8.625" PointY="8" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_story_schedule" Width="1.5" PointX="5.25" PointY="20.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_story_type" Width="1.5" PointX="11.875" PointY="12.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_user" Width="1.5" PointX="3" PointY="2.625" IsExpanded="true" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_story_tbl_author" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_story_tbl_category" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_chapter_image_tbl_chapter" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_chapter_tbl_story" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_comment_chapter_tbl_chapter" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_comment_chapter_tbl_user" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_story_tbl_status" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_comment_story_tbl_story" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_story_follow_tbl_story" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_story_like_tbl_story" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_story_schedule_tbl_story" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_story_tbl_story_type" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_comment_story_tbl_user" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_story_follow_tbl_user" ManuallyRouted="false" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_story_like_tbl_user" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="web_storyModel.tbl_history" Width="1.5" PointX="7.25" PointY="3.625" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_history_chapter" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_history_story" />
+        <AssociationConnector Association="web_storyModel.FK_tbl_history_user" />
+        <EntityTypeShape EntityType="web_storyModel.sysdiagram" Width="1.5" PointX="8.375" PointY="0.75" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

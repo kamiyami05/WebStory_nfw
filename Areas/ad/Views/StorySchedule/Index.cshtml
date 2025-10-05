@@ -1,0 +1,246 @@
+﻿@model List<web_classicô.Models.ModelViews.StorySchedule>
+
+@{
+    ViewBag.Title = "Quản lý Lịch Trình Truyện";
+    Layout = "~/Areas/ad/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#createModal">
+    <i class="fas fa-plus"></i> Thêm Lịch Trình Truyện
+</button>
+
+<table class="table table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Ngày</th>
+            <th>Giờ / phút</th>
+            <th>Truyện</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                var story = ViewBag.Stories != null ? ((List<web_classicô.Models.ModelViews.Story>)ViewBag.Stories).FirstOrDefault(s => s._id == item.story_id) : null;
+                <tr>
+                    <td>@item.id</td>
+                    <td>@item.day</td>
+                    <td>@item.time</td>
+                    <td>@(story != null ? story._title : "Không xác định")</td>
+                    <td>
+                        <button type="button" class="btn btn-warning btn-sm edit-btn" data-toggle="modal" data-target="#editModal"
+                                data-id="@item.id" data-day="@item.day" data-time="@item.time" data-story-id="@item.story_id">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm delete-btn" data-id="@item.id">
+                            <i class="fas fa-trash"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="5" class="text-center">Không có dữ liệu.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Thêm Lịch Trình Truyện Mới</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="createForm">
+                    <div class="form-group">
+                        <label for="createDay">Ngày</label>
+                        <input type="text" class="form-control" id="createDay" placeholder="Ví dụ: Monday" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="createTime">Giờ (phút)</label>
+                        <input type="number" class="form-control" id="createTime" placeholder="Ví dụ: 540 (9:00)" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="createStoryId">Chọn Truyện</label>
+                        <select class="form-control" id="createStoryId" name="createStoryId" required>
+                            <option value="">-- Chọn truyện --</option>
+                            @if (ViewBag.Stories != null)
+                            {
+                                foreach (var story in ViewBag.Stories)
+                                {
+                                    <option value="@story._id">@story._title</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="" disabled>Không có truyện để chọn</option>
+                            }
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveCreate">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Sửa Lịch Trình Truyện</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <div class="form-group">
+                        <label for="editDay">Ngày</label>
+                        <input type="text" class="form-control" id="editDay" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editTime">Giờ (phút)</label>
+                        <input type="number" class="form-control" id="editTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editStoryId">Chọn Truyện</label>
+                        <select class="form-control" id="editStoryId" name="editStoryId" required>
+                            <option value="">-- Chọn truyện --</option>
+                            @if (ViewBag.Stories != null)
+                            {
+                                foreach (var story in ViewBag.Stories)
+                                {
+                                    <option value="@story._id">@story._title</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="" disabled>Không có truyện để chọn</option>
+                            }
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveEdit">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section myscript {
+    <script>
+        $(document).ready(function () {
+            // Save Create
+            $('#saveCreate').click(function () {
+                var storySchedule = {
+                    day: $('#createDay').val(),
+                    time: parseInt($('#createTime').val()),
+                    story_id: parseInt($('#createStoryId').val())
+                };
+
+                $.ajax({
+                    url: '@Url.Action("Create", "StorySchedule", new { area = "ad" })',
+                    type: 'POST',
+                    data: JSON.stringify(storySchedule),
+                    contentType: 'application/json;charset=utf-8',
+                    success: function (response) {
+                        if (response.success) {
+                            $('#createModal').modal('hide');
+                            $('#createForm')[0].reset();
+                            location.reload();
+                        } else {
+                            alert('Thêm thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Đã xảy ra lỗi khi thêm: ' + error);
+                    }
+                });
+            });
+
+            // Fill Edit Form
+            $('.edit-btn').click(function () {
+                var id = $(this).data('id');
+                var day = $(this).data('day');
+                var time = $(this).data('time');
+                var story_id = $(this).data('story-id');
+
+                $('#editId').val(id);
+                $('#editDay').val(day);
+                $('#editTime').val(time);
+                $('#editStoryId').val(story_id);
+            });
+
+            // Save Edit
+            $('#saveEdit').click(function () {
+                var storySchedule = {
+                    id: $('#editId').val(),
+                    day: $('#editDay').val(),
+                    time: parseInt($('#editTime').val()),
+                    story_id: parseInt($('#editStoryId').val())
+                };
+
+                $.ajax({
+                    url: '@Url.Action("Edit", "StorySchedule", new { area = "ad" })',
+                    type: 'POST',
+                    data: JSON.stringify(storySchedule),
+                    contentType: 'application/json;charset=utf-8',
+                    success: function (response) {
+                        if (response.success) {
+                            $('#editModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert('Cập nhật thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Đã xảy ra lỗi khi cập nhật: ' + error);
+                    }
+                });
+            });
+
+            // Delete
+            $('.delete-btn').click(function () {
+                if (confirm('Bạn có chắc chắn muốn xóa lịch trình này?')) {
+                    var id = $(this).data('id');
+
+                    $.ajax({
+                        url: '@Url.Action("Delete", "StorySchedule", new { area = "ad" })',
+                        type: 'POST',
+                        data: JSON.stringify({ id: id }),
+                        contentType: 'application/json;charset=utf-8',
+                        success: function (response) {
+                            if (response.success) {
+                                location.reload();
+                            } else {
+                                alert('Xóa thất bại: ' + response.message);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            alert('Đã xảy ra lỗi khi xóa: ' + error);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

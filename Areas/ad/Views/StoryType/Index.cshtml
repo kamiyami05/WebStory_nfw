@@ -1,0 +1,213 @@
+﻿@model List<web_classicô.Models.ModelViews.StoryType>
+@{
+    ViewBag.Title = "Quản lý Thể Loại Truyện";
+    Layout = "~/Areas/ad/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#createModal">
+    <i class="fas fa-plus"></i> Thêm Thể Loại Truyện
+</button>
+
+<table class="table table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Tên</th>
+            <th>Trạng thái</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.id</td>
+                    <td>@item.title (@item.storyCount truyện)</td>
+                    <td>@(item.active == 1 ? "Hoạt động" : "Ngừng hoạt động")</td>
+                    <td>
+                        <button type="button" class="btn btn-warning btn-sm edit-btn" data-toggle="modal" data-target="#editModal"
+                                data-id="@item.id" data-title="@item.title" data-active="@item.active">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm delete-btn" data-id="@item.id">
+                            <i class="fas fa-trash"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="4" class="text-center">Không có dữ liệu.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Create Modal -->
+<div class="modal fade" id="createModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModalLabel">Thêm Thể Loại Truyện Mới</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="createForm">
+                    <div class="form-group">
+                        <label for="createTitle">Tên Thể Loại Truyện</label>
+                        <input type="text" class="form-control" id="createTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="createActive">Trạng thái</label>
+                        <select class="form-control" id="createActive" required>
+                            <option value="1">Hoạt động</option>
+                            <option value="0">Ngừng hoạt động</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveCreate">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editModalLabel">Sửa Thể Loại Truyện</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editId">
+                    <div class="form-group">
+                        <label for="editTitle">Tên Thể Loại Truyện</label>
+                        <input type="text" class="form-control" id="editTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editActive">Trạng thái</label>
+                        <select class="form-control" id="editActive" required>
+                            <option value="1">Hoạt động</option>
+                            <option value="0">Ngừng hoạt động</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveEdit">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section myscript {
+    <script>
+        $(document).ready(function () {
+            // Save Create
+            $('#saveCreate').click(function () {
+                var storytype = {
+                    title: $('#createTitle').val(),
+                    active: $('#createActive').val()
+                };
+
+                $.ajax({
+                    url: '@Url.Action("Create", "StoryType", new { area = "ad" })',
+                    type: 'POST',
+                    data: JSON.stringify(storytype),
+                    contentType: 'application/json;charset=utf-8',
+                    success: function (response) {
+                        if (response.success) {
+                            $('#createModal').modal('hide');
+                            $('#createForm')[0].reset();
+                            location.reload();
+                        } else {
+                            alert('Thêm thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Create error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi thêm: ' + error);
+                    }
+                });
+            });
+
+            // Edit button click
+            $('.edit-btn').click(function () {
+                var id = $(this).data('id');
+                var title = $(this).data('title');
+                var active = $(this).data('active');
+
+                $('#editId').val(id);
+                $('#editTitle').val(title);
+                $('#editActive').val(active);
+            });
+
+            // Save Edit
+            $('#saveEdit').click(function () {
+                var storytype = {
+                    id: $('#editId').val(),
+                    title: $('#editTitle').val(),
+                    active: $('#editActive').val()
+                };
+
+                $.ajax({
+                    url: '@Url.Action("Edit", "StoryType", new { area = "ad" })',
+                    type: 'POST',
+                    data: JSON.stringify(storytype),
+                    contentType: 'application/json;charset=utf-8',
+                    success: function (response) {
+                        if (response.success) {
+                            $('#editModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert('Cập nhật thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Edit error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi cập nhật: ' + error);
+                    }
+                });
+            });
+
+            // Delete button click
+            $('.delete-btn').click(function () {
+                if (confirm('Bạn có chắc chắn muốn xóa thể loại truyện này?')) {
+                    var id = $(this).data('id');
+
+                    $.ajax({
+                        url: '@Url.Action("Delete", "StoryType", new { area = "ad" })',
+                        type: 'POST',
+                        data: JSON.stringify({ id: id }),
+                        contentType: 'application/json;charset=utf-8',
+                        success: function (response) {
+                            if (response.success) {
+                                location.reload();
+                            } else {
+                                alert('Xóa thất bại: ' + response.message);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.log('Delete error:', xhr.responseText);
+                            alert('Đã xảy ra lỗi khi xóa: ' + error);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

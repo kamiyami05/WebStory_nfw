@@ -1,0 +1,533 @@
+﻿@model List<web_classicô.Models.ModelViews.Story>
+@{
+    ViewBag.Title = "Quản lý Truyện";
+    Layout = "~/Areas/ad/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    /* Ẩn input file nhưng vẫn cho phép tương tác */
+    .hidden-file-input {
+        display: none;
+    }
+</style>
+
+<p>
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#storyModal" data-action="Create">
+        <i class="fas fa-plus"></i> Thêm Truyện Mới
+    </button>
+</p>
+
+<table class="table table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Tiêu đề</th>
+            <th>Số chương</th>
+            <th>Giới thiệu</th>
+            <th>Ảnh</th>
+            <th>Lượt thích</th>
+            <th>Lượt theo dõi</th>
+            <th>Lượt xem</th>
+            <th>Tác giả</th>
+            <th>Trạng thái</th>
+            <th>Thể loại</th>
+            <th>Loại truyện</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item._id</td>
+                    <td>@item._title</td>
+                    <td>@item._chapter_number</td>
+                    <td>
+                        <button type="button" class="btn btn-info btn-sm intro-btn" data-toggle="modal" data-target="#introModal"
+                                data-id="@item._id" data-intro="@Html.Raw(item._introduction)">
+                            Xem chi tiết
+                        </button>
+                    </td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(item._image))
+                        {
+                            <img src="@Url.Content(item._image)" alt="Ảnh truyện" width="60" height="60" /><br />
+                            <button type="button" class="btn btn-secondary btn-sm change-image-btn mt-2" data-id="@item._id">
+                                <i class="fas fa-camera"></i> Đổi ảnh
+                            </button>
+                            <input type="file" class="hidden-file-input" name="image" accept="image/*" data-id="@item._id">
+                        }
+                    </td>
+                    <td>@item._like_number</td>
+                    <td>@item._follow_number</td>
+                    <td>@item._view_number</td>
+                    <td>@item._author_name</td>
+                    <td>@item._status_name</td>
+                    <td>@item._category_name</td>
+                    <td>@item._story_type_name</td>
+                    <td>
+                        <button type="button" class="btn btn-warning btn-sm edit-btn" data-toggle="modal" data-target="#storyModal"
+                                data-action="Edit" data-id="@item._id" data-title="@item._title" data-chapter="@item._chapter_number"
+                                data-like="@item._like_number" data-follow="@item._follow_number" data-view="@item._view_number"
+                                data-author="@item._author_id" data-status="@item._status_id" data-category="@item._category_id"
+                                data-storytype="@item._story_type_id">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm delete-btn" data-id="@item._id" onclick="confirmDelete(@item._id)">
+                            <i class="fas fa-trash"></i> Xóa
+                        </button>
+                        <a href="@Url.Action("Chapters", "Story", new { area = "ad", storyId = item._id })" class="btn btn-info btn-sm">
+                            <i class="fas fa-list"></i> Quản lý chương
+                        </a>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="13" class="text-center">Không có dữ liệu.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Create/Edit Story Modal -->
+<div class="modal fade" id="storyModal" tabindex="-1" role="dialog" aria-labelledby="storyModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="storyModalLabel">Thao tác Truyện</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="storyForm" enctype="multipart/form-data">
+                    <input type="hidden" id="storyId" name="story._id">
+                    <input type="hidden" id="action" name="action">
+
+                    <div class="form-group">
+                        <label for="title">Tiêu đề</label>
+                        <input type="text" class="form-control" id="title" name="story._title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="chapter_number">Số chương</label>
+                        <input type="number" class="form-control" id="chapter_number" name="story._chapter_number" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="like_number">Like</label>
+                        <input type="number" class="form-control" id="like_number" name="story._like_number" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="follow_number">Lượt theo dõi</label>
+                        <input type="number" class="form-control" id="follow_number" name="story._follow_number" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="view_number">Lượt xem</label>
+                        <input type="number" class="form-control" id="view_number" name="story._view_number" step="0.1" min="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="author_id">Author</label>
+                        <select class="form-control" id="author_id" name="story._author_id" required>
+                            <option value="">-- Chọn tác giả --</option>
+                            @if (ViewBag.Authors != null)
+                            {
+                                foreach (var author in (List<web_classicô.Models.ModelViews.AuthorMgr>)ViewBag.Authors)
+                                {
+                                    <option value="@author.id">@author.name</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="" disabled>Không có tác giả để chọn</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status_id">Trạng thái</label>
+                        <select class="form-control" id="status_id" name="story._status_id" required>
+                            <option value="">-- Chọn trạng thái --</option>
+                            @if (ViewBag.Statuses != null)
+                            {
+                                foreach (var status in (List<web_classicô.Models.ModelViews.Status>)ViewBag.Statuses)
+                                {
+                                    <option value="@status.id">@status.title</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="" disabled>Không có trạng thái nào để chọn</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category_id">Thể loại</label>
+                        <select class="form-control" id="category_id" name="story._category_id" required>
+                            <option value="">-- Chọn thể loại --</option>
+                            @if (ViewBag.Categories != null)
+                            {
+                                foreach (var category in (List<web_classicô.Models.ModelViews.CategoryMgr>)ViewBag.Categories)
+                                {
+                                    <option value="@category.id">@category.name</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="" disabled>Không có thể loại để chọn</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="story_type_id">Loại truyện</label>
+                        <select class="form-control" id="story_type_id" name="story._story_type_id" required>
+                            <option value="">-- Chọn loại truyện --</option>
+                            @if (ViewBag.StoryTypes != null)
+                            {
+                                foreach (var storyType in (List<web_classicô.Models.ModelViews.StoryType>)ViewBag.StoryTypes)
+                                {
+                                    <option value="@storyType.id">@storyType.title</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="" disabled>Không có loại truyện để chọn</option>
+                            }
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveButton">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Intro Modal (Xem và sửa giới thiệu) -->
+<div class="modal fade" id="introModal" tabindex="-1" role="dialog" aria-labelledby="introModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="introModalLabel">Giới thiệu truyện</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="introForm">
+                    <input type="hidden" id="introId" name="story._id">
+                    <div class="form-group">
+                        <label for="introContent">Giới thiệu</label>
+                        <textarea id="introContent" name="story._introduction" style="width:100%; height:400px;"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveIntro">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Chapter Modal -->
+<div class="modal fade" id="chapterModal" tabindex="-1" role="dialog" aria-labelledby="chapterModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="chapterModalLabel">Thêm Chương Mới</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="chapterForm" enctype="multipart/form-data">
+                    <input type="hidden" id="chapterStoryId" name="chapter._story_id">
+                    <div class="form-group">
+                        <label for="chapterTitle">Tiêu đề chương</label>
+                        <input type="text" class="form-control" id="chapterTitle" name="chapter._title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="chapterContent">Nội dung</label>
+                        <textarea id="chapterContent" name="chapter._content" style="width:100%; height:200px;" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="chapterDayCreate">Ngày tạo</label>
+                        <input type="date" class="form-control" id="chapterDayCreate" name="chapter._day_create" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveChapter">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section myscript {
+    <!-- Thêm script TinyMCE -->
+    <script src="https://cdn.tiny.cloud/1/0nhzltrlklozgrz0uxg5rrbxz8bjep7y45s6uw2z37nm53cp/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // Khởi tạo TinyMCE cho Intro Modal
+            tinymce.init({
+                selector: '#introContent',
+                plugins: [
+                    'autolink', 'link', 'lists', 'wordcount'
+                ],
+                toolbar: 'undo redo | fontsize | bold italic underline | alignleft aligncenter alignright | numlist bullist | removeformat',
+                fontsize_formats: '8pt 10pt 12pt 14pt 18pt 24pt',
+                height: 400,
+                setup: function (editor) {
+                    editor.on('init', function () {
+                        var content = $('#introContent').val() || '';
+                        editor.setContent(content);
+                    });
+                }
+            });
+
+            // Khởi tạo TinyMCE cho Chapter Content
+            tinymce.init({
+                selector: '#chapterContent',
+                plugins: [
+                    'autolink', 'link', 'lists', 'wordcount'
+                ],
+                toolbar: 'undo redo | fontsize | bold italic underline | alignleft aligncenter alignright | numlist bullist | removeformat',
+                fontsize_formats: '8pt 10pt 12pt 14pt 18pt 24pt',
+                height: 200,
+                setup: function (editor) {
+                    editor.on('init', function () {
+                        var content = $('#chapterContent').val() || '';
+                        editor.setContent(content);
+                    });
+                }
+            });
+
+            // Khởi tạo modal Create/Edit Story
+            $('#storyModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var action = button.data('action');
+                var modal = $(this);
+                var form = modal.find('#storyForm');
+                var saveButton = modal.find('#saveButton');
+
+                modal.find('#action').val(action);
+
+                if (action === 'Create') {
+                    modal.find('#storyModalLabel').text('Thêm Truyện Mới');
+                    form[0].reset();
+                    modal.find('#storyId').val('');
+                    saveButton.text('Thêm');
+                } else if (action === 'Edit') {
+                    modal.find('#storyModalLabel').text('Sửa Truyện');
+                    var id = button.data('id');
+                    var title = button.data('title');
+                    var chapter = button.data('chapter');
+                    var like = button.data('like');
+                    var follow = button.data('follow');
+                    var view = button.data('view');
+                    var author = button.data('author');
+                    var status = button.data('status');
+                    var category = button.data('category');
+                    var storytype = button.data('storytype');
+
+                    modal.find('#storyId').val(id);
+                    modal.find('#title').val(title);
+                    modal.find('#chapter_number').val(chapter);
+                    modal.find('#like_number').val(like);
+                    modal.find('#follow_number').val(follow);
+                    modal.find('#view_number').val(view);
+                    modal.find('#author_id').val(author);
+                    modal.find('#status_id').val(status);
+                    modal.find('#category_id').val(category);
+                    modal.find('#story_type_id').val(storytype);
+
+                    saveButton.text('Lưu');
+                }
+            });
+
+            // Xử lý lưu (Thêm/Sửa Story)
+            $('#saveButton').click(function () {
+                var formData = new FormData($('#storyForm')[0]);
+
+                $.ajax({
+                    url: '@Url.Action("Save", "Story", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#storyModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert('Thao tác thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Save Story error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi thao tác: ' + error);
+                    }
+                });
+            });
+
+            // Fill Intro Modal (Xem và sửa giới thiệu)
+            $('.intro-btn').click(function () {
+                var id = $(this).data('id');
+                var intro = $(this).data('intro') || '';
+                $('#introId').val(id);
+                var editorIntro = tinymce.get('introContent');
+                if (editorIntro) {
+                    editorIntro.setContent(intro);
+                }
+            });
+
+            // Save Intro (Cập nhật giới thiệu)
+            $('#saveIntro').click(function (e) {
+                e.preventDefault();
+                var editorIntro = tinymce.get('introContent');
+                var contentIntro = editorIntro ? editorIntro.getContent() : '';
+
+                var formData = new FormData();
+                formData.append('story._id', $('#introId').val());
+                formData.append('story._introduction', contentIntro);
+                formData.append('action', 'Edit');
+
+                $.ajax({
+                    url: '@Url.Action("Save", "Story", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#introModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert('Cập nhật giới thiệu thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Intro error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi cập nhật giới thiệu: ' + error);
+                    }
+                });
+            });
+
+            // Xử lý đổi ảnh trực tiếp
+            $('.change-image-btn').on('click', function (e) {
+                e.preventDefault();
+                var $button = $(this);
+                var $fileInput = $button.next('input[type="file"]');
+                $fileInput[0].click();
+            });
+
+            $('.hidden-file-input').on('change', function () {
+                var storyId = $(this).data('id');
+                var formData = new FormData();
+                formData.append('story._id', storyId);
+                formData.append('image', this.files[0]);
+                formData.append('action', 'Edit');
+
+                $.ajax({
+                    url: '@Url.Action("Save", "Story", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('Đổi ảnh thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('ChangeImage error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi đổi ảnh: ' + error);
+                    }
+                });
+            });
+
+            // Xử lý xóa
+            window.confirmDelete = function(id) {
+                if (confirm('Bạn có chắc chắn muốn xóa truyện này?')) {
+                    $.ajax({
+                        url: '@Url.Action("Delete", "Story", new { area = "ad" })',
+                        type: 'POST',
+                        data: JSON.stringify({ id: id }),
+                        contentType: 'application/json;charset=utf-8',
+                        success: function (response) {
+                            if (response.success) {
+                                location.reload();
+                            } else {
+                                alert('Xóa thất bại: ' + response.message);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.log('Delete error:', xhr.responseText);
+                            alert('Đã xảy ra lỗi khi xóa: ' + error);
+                        }
+                    });
+                }
+            }
+
+            // Khởi tạo modal Thêm Chương
+            $('#chapterModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var storyId = button.data('story-id');
+                var storyTitle = button.data('story-title');
+                var modal = $(this);
+                var form = modal.find('#chapterForm');
+
+                modal.find('#chapterModalLabel').text(`Thêm Chương Mới cho "${storyTitle}"`);
+                form[0].reset();
+                modal.find('#chapterStoryId').val(storyId);
+            });
+
+            // Xử lý lưu Chương
+            $('#saveChapter').click(function () {
+                var editorChapter = tinymce.get('chapterContent');
+                var contentChapter = editorChapter ? editorChapter.getContent() : '';
+
+                var formData = new FormData($('#chapterForm')[0]);
+                formData.append('chapter._content', contentChapter);
+                formData.append('action', 'Create');
+
+                $.ajax({
+                    url: '@Url.Action("SaveChapter", "Story", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#chapterModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert('Thao tác thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Save Chapter error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi thêm chương: ' + error);
+                    }
+                });
+            });
+        });
+    </script>
+}

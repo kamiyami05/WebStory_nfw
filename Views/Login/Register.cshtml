@@ -1,0 +1,36 @@
+﻿@model web_classicô.Models.ModelViews.RegisterViewModel
+
+@{
+    ViewBag.Title = "Đăng Ký";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="auth-container">
+    <h2>Đăng Ký</h2>
+    <form method="post" action="@Url.Action("Register", "Login")">
+        <div class="form-group">
+            <label for="Email">Email</label>
+            <input type="email" id="Email" name="Email" value="@Model.Email" placeholder="Nhập email của bạn" required>
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-red-500" })
+        </div>
+        <div class="form-group">
+            <label for="Name">Tên</label>
+            <input type="text" id="Name" name="Name" value="@Model.Name" placeholder="Nhập tên của bạn" required>
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-red-500" })
+        </div>
+        <div class="form-group">
+            <label for="Password">Mật khẩu</label>
+            <input type="password" id="Password" name="Password" placeholder="Nhập mật khẩu" required>
+            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-red-500" })
+        </div>
+        <div class="form-group">
+            <label for="ConfirmPassword">Xác nhận mật khẩu</label>
+            <input type="password" id="ConfirmPassword" name="ConfirmPassword" placeholder="Xác nhận mật khẩu" required>
+            @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-red-500" })
+        </div>
+        <button type="submit" class="btn">Đăng Ký</button>
+        <div class="link">
+            <p>Đã có tài khoản? <a href="@Url.Action("Login", "Login")">Đăng nhập ngay</a></p>
+        </div>
+    </form>
+</div>

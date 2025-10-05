@@ -1,0 +1,156 @@
+﻿@model web_classicô.Models.ModelViews.Story
+
+@{
+    ViewBag.Title = Model._title ?? "Chi tiết câu chuyện";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container">
+    @if (Model == null)
+    {
+        <div class="alert alert-danger text-center">
+            <p>Không tìm thấy thông tin câu chuyện.</p>
+        </div>
+    }
+    else
+    {
+        <div class="story-details">
+            <div class="story-header">
+                <img src="@Url.Content(Model._image)" alt="@Model._title" class="story-image"
+                     onerror="this.onerror=null;this.src='/content/img/noimage.png';" />
+
+                <div class="story-info">
+                    <h1 class="story-title">@(Model._title ?? "Chưa có tiêu đề")</h1>
+                    <div class="story-meta">
+                        <p><strong>Tác giả:</strong> @Model._author_name</p>
+                        <p><strong>Tình trạng:</strong> @Model._status_name</p>
+                        <p><strong>Số chương:</strong> @(Model._chapter_number.HasValue ? Model._chapter_number.Value.ToString() : "Chưa cập nhật")</p>
+                        <p><strong>Lượt thích:</strong> @(Model.LikeCount.HasValue ? Model.LikeCount.Value : 0)</p>
+                        <p><strong>Lượt theo dõi:</strong> @(Model._follow_number.HasValue ? Model._follow_number.Value : 0)</p>
+                        <p><strong>Lượt xem:</strong> @(Model._view_number.HasValue ? Model._view_number.Value : 0)</p>
+                    </div>
+                    <div class="story-genres">
+                        <span class="genre">@(Model._category_name ?? "Chưa có thể loại")</span>
+                    </div>
+                    <div class="story-actions">
+                        @if (Model.FirstChapterId.HasValue)
+                        {
+                            <a href="@Url.Action("Chapter", "DetailStory", new { storyId = Model._id, chapterId = Model.FirstChapterId })" class="btn btn-read">Đọc từ đầu</a>
+                        }
+                        else
+                        {
+                            <a href="#" class="btn btn-read disabled">Đọc từ đầu</a>
+                        }
+                        @if (Model.LastChapterId.HasValue)
+                        {
+                            <a href="@Url.Action("Chapter", "DetailStory", new { storyId = Model._id, chapterId = Model.LastChapterId })" class="btn btn-latest">Đọc mới nhất</a>
+                        }
+                        else
+                        {
+                            <a href="#" class="btn btn-latest disabled">Đọc mới nhất</a>
+                        }
+                        <a href="#" class="btn btn-follow">Theo dõi</a>
+                        <a href="#" class="btn btn-like">Thích</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="story-description">
+                <p>@(Model._introduction ?? "Chưa có giới thiệu.")</p>
+            </div>
+
+            <div class="story-chapters">
+                <h2 class="section-header">Danh sách chương</h2>
+                @if (Model.RecentChapters != null && Model.RecentChapters.Any())
+                {
+                    foreach (var chapter in Model.RecentChapters)
+                    {
+                        <div class="chapter-item">
+                            <a href="@Url.Action("Chapter", "DetailStory", new { storyId = Model._id, chapterId = chapter.ChapterId })">@chapter.Title</a>
+                            <span class="chapter-date">@(chapter.DaysAgo > 0 ? $"{chapter.DaysAgo} ngày trước" : "Hôm nay")</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-gray-300">Chưa có chương nào.</p>
+                }
+            </div>
+
+            <div class="comment-section">
+                <h2 class="section-header">Bình luận</h2>
+                @if (Session["CurrentUser"] == null)
+                {
+                    <div class="login-prompt">
+                        Để bình luận, vui lòng <a href="@Url.Action("Login", "Account")">đăng nhập</a> hoặc <a href="@Url.Action("Register", "Account")">đăng ký</a>.
+                    </div>
+                }
+                else
+                {
+                    <div class="comment-form">
+                        <textarea id="commentContent" placeholder="Viết bình luận của bạn..." rows="4"></textarea>
+                        <button id="submitStoryComment">Gửi bình luận</button>
+                    </div>
+                }
+
+                <div class="comments-list">
+                    @if (Model.Comments != null && Model.Comments.Any())
+                    {
+                        foreach (var comment in Model.Comments)
+                        {
+                            <div class="comment-item">
+                                <p class="comment-content">@comment.Content</p>
+                                <p class="comment-meta">
+                                    <span class="comment-author">@comment.UserName</span>
+                                    <span class="comment-date">@comment.CreatedAt.ToString("g")</span>
+                                </p>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-gray-300">Chưa có bình luận nào.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://kit.fontawesome.com/your-font-awesome-kit-id.js" crossorigin="anonymous"></script>
+    <script>
+        $(document).ready(function () {
+           $('#submitStoryComment').click(function () {
+    var commentContent = $('#commentContent').val();
+    var storyId = @Model._id;
+
+    if (!commentContent.trim()) {
+        alert('Nội dung bình luận không được để trống.');
+        return;
+    }
+
+    $.ajax({
+        url: '@Url.Action("AddComment", "DetailStory")',
+        type: 'POST',
+        data: { storyId: storyId, content: commentContent },
+        success: function (response) {
+            if (response.success) {
+                alert(response.message);
+                $('#commentContent').val('');
+                location.reload(); // Tải lại trang để cập nhật
+            } else {
+                alert(response.message); // Hiển thị thông báo nếu cần đăng nhập
+                if (response.message.includes("đăng nhập")) {
+                    window.location.href = '@Url.Action("Login", "Account")';
+                }
+            }
+        },
+        error: function (xhr, status, error) {
+            alert('Lỗi khi gửi bình luận: ' + error);
+        }
+    });
+});
+        });
+    </script>
+}

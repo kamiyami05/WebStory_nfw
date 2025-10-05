@@ -1,0 +1,29 @@
+﻿@model web_classicô.Models.ModelViews.LoginViewModel
+
+@{
+    ViewBag.Title = "Đăng Nhập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="auth-container">
+    <h2>Đăng Nhập</h2>
+
+    @Html.ValidationSummary(false, "", new { @class = "text-red-500" })
+
+    <form method="post" action="@Url.Action("Login", "Login")">
+        <div class="form-group">
+            <label for="Email">Email</label>
+            <input type="email" id="Email" name="Email" value="@Model.Email" placeholder="Nhập email của bạn" required>
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-red-500" })
+        </div>
+        <div class="form-group">
+            <label for="Password">Mật khẩu</label>
+            <input type="password" id="Password" name="Password" placeholder="Nhập mật khẩu" required>
+            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-red-500" })
+        </div>
+        <button type="submit" class="btn">Đăng Nhập</button>
+        <div class="link">
+            <p>Chưa có tài khoản? <a href="@Url.Action("Register", "Login")">Đăng ký ngay</a></p>
+        </div>
+    </form>
+</div>

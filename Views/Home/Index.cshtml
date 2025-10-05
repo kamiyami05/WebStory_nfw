@@ -1,0 +1,267 @@
+﻿@model IEnumerable<web_classicô.Models.ModelViews.Story>
+@{
+    ViewBag.Title = "Trang chủ";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@functions {
+    public string GetImagePath(string path)
+    {
+        if (string.IsNullOrEmpty(path)) return "/content/img/noimage.png";
+        if (path.StartsWith("/")) return path;
+        return path;
+    }
+}
+
+<div class="container">
+    <div class="recommended-container">
+        <section class="mb-8">
+            <h2 class="section-header">Truyện đề cử</h2>
+
+            <div class="carousel-container">
+                @if (Model != null && Model.Any())
+                {
+                    <div class="carousel-wrapper">
+                        <div class="story-grid" id="recommendedStories">
+                            @foreach (var st in Model.Take(10))
+                            {
+                                <div class="story-card large-card">
+                                    <a href="@Url.Action("Index", "DetailStory", new { id = st._id })" class="block text-white no-underline">
+                                        <img src="@Url.Content(GetImagePath(st._image))" alt="@st._title"
+                                             onerror="this.onerror=null;this.src='/content/img/noimage.png';" />
+                                        <div class="story-info">
+                                            <p class="font-bold text-white truncate">@st._title</p>
+                                            <p class="text-gray-300">@st._chapter_number chương • @st.DaysSinceLastChapter ngày trước</p>
+                                        </div>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-center text-gray-500 dark:text-gray-400">Không có truyện đề cử.</p>
+                }
+            </div>
+
+            <div class="carousel-nav">
+                <button id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+                <button id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </section>
+
+        <div class="content-split">
+            <div class="new-updates-section">
+                <h2 class="section-header">Mới cập nhật</h2>
+
+                <div class="latest-story-grid">
+                    @{
+                        var newUpdates = ViewBag.NewUpdates as List<web_classicô.Models.ModelViews.Story>;
+                        var newUpdatesTotalCount = ViewBag.NewUpdatesTotalCount ?? 0;
+                        var newUpdatesPage = ViewBag.NewUpdatesPage ?? 1;
+                        var newUpdatesPageSize = ViewBag.NewUpdatesPageSize ?? 20;
+                    }
+
+                    @if (newUpdates != null && newUpdates.Any())
+                    {
+                        foreach (var st in newUpdates)
+                        {
+                            <div class="latest-story-card small-card">
+                                <a href="@Url.Action("Index", "DetailStory", new { id = st._id })" class="block text-white no-underline">
+                                    <img src="@Url.Content(GetImagePath(st._image))"
+                                         alt="@st._title"
+                                         onerror="this.onerror=null;this.src='/content/img/noimage.png';" />
+                                    <div class="story-content">
+                                        <h3 class="text-sm">@st._title</h3>
+                                        <p class="text-xs text-gray-300">
+                                            <small class="text-muted">Cập nhật @st.DaysSinceLastChapter ngày trước</small>
+                                        </p>
+                                        @if (st.RecentChapters != null && st.RecentChapters.Any())
+                                        {
+                                            <ul class="text-xs">
+                                                @foreach (var chapter in st.RecentChapters.Take(1))
+                                                {
+                                                    <li><i class="fas fa-book"></i> @chapter.Title - @chapter.DaysAgo ngày trước</li>
+                                                }
+                                            </ul>
+                                        }
+                                        else
+                                        {
+                                            <p class="no-chapters text-xs">Chưa có chương cập nhật.</p>
+                                        }
+                                    </div>
+                                </a>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-center text-gray-500 dark:text-gray-400">Không có truyện mới cập nhật.</p>
+                    }
+                </div>
+
+                @if (newUpdatesTotalCount > newUpdatesPageSize)
+                {
+                    <nav class="mt-4 flex justify-center">
+                        <ul class="pagination flex">
+                            @{
+                                int pageCount = (int)Math.Ceiling((double)newUpdatesTotalCount / newUpdatesPageSize);
+                            }
+                            @for (int i = 1; i <= pageCount; i++)
+                            {
+                                <li class="page-item @(i == newUpdatesPage ? "bg-blue-600 text-white" : "bg-gray-700 text-gray-300") px-2 py-1 rounded-md mx-1 hover:bg-blue-500 cursor-pointer transition">
+                                    <a class="page-link" href="@Url.Action("Index", new { page = i })">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            </div>
+
+            <div class="history-section">
+                @{
+                    var readHistory = ViewBag.ReadHistory as List<web_classicô.Models.ModelViews.Story>;
+                    var topMembers = ViewBag.TopMembers as List<web_classicô.Models.ModelViews.UserMgr>;
+                }
+
+                <div class="right-sidebar mb-4">
+                    <h3 class="section-header text-sm">Lịch sử đọc</h3>
+                    @if (readHistory != null && readHistory.Any())
+                    {
+                        <ul class="list-unstyled history-list">
+                            @foreach (var h in readHistory.Take(5))
+                            {
+                                <li class="history-item">
+                                    <a href="@Url.Action("Index", "DetailStory", new { id = h._id })" class="flex items-center text-white no-underline">
+                                        <img src="@Url.Content(GetImagePath(h._image))"
+                                             alt="@h._title"
+                                             onerror="this.onerror=null;this.src='/content/img/noimage.png';" />
+                                        <div class="flex-grow">
+                                            <span class="block truncate font-bold text-white text-xs" style="max-width:80px;" title="@h._title">@h._title</span>
+                                            @if (!string.IsNullOrEmpty(h.ChapterTitle))
+                                            {
+                                                <div>
+                                                    <small class="text-secondary text-truncate text-gray-400 text-xs" style="max-width:80px" title="@h.ChapterTitle">
+                                                         @h.ChapterTitle
+                                                    </small>
+                                                </div>
+                                            }
+                                            <small class="text-muted text-gray-500 text-xs">@h.LastRead.ToString("g")</small>
+                                        </div>
+                                    </a>
+                                    <button class="delete-btn" title="Xóa khỏi lịch sử">
+                                        <i class="fas fa-times text-xs"></i>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
+                        <a href="@Url.Action("History", "Story")" class="block text-end text-blue-400 hover:text-blue-300 transition text-xs">
+                            Xem tất cả <i class="fas fa-chevron-right"></i>
+                        </a>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled">
+                            <li><p class="text-center text-gray-500 dark:text-gray-400 text-xs py-1">Chưa có truyện nào trong lịch sử.</p></li>
+                        </ul>
+                    }
+                </div>
+
+                <div class="right-sidebar mt-4">
+                    <h3 class="section-header text-sm">Top thành viên</h3>
+                    <ul class="list-unstyled">
+                        @if (topMembers != null && topMembers.Any())
+                        {
+                            foreach (var u in topMembers.Take(5))
+                            {
+                                <li class="flex items-center mb-2">
+                                    <img src="@Url.Content(GetImagePath(u.image))"
+                                         alt="Ảnh người dùng"
+                                         onerror="this.onerror=null;this.src='/content/img/noimage.png';" />
+                                    <span class="block truncate text-xs" style="max-width:60px;">@u.name</span>
+                                    <span class="text-white font-bold text-xs ml-1">@u.score điểm</span>
+                                </li>
+                            }
+                        }
+                        else
+                        {
+                            <li><p class="text-center text-gray-500 dark:text-gray-400 text-xs py-1">Không có thành viên nào.</p></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/content/Layout/scripts.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const container = document.getElementById("recommendedStories");
+            const nextBtn = document.getElementById("nextBtn");
+            const prevBtn = document.getElementById("prevBtn");
+
+            nextBtn?.addEventListener("click", function () {
+                container.scrollBy({ left: 300, behavior: "smooth" });
+            });
+
+            prevBtn?.addEventListener("click", function () {
+                container.scrollBy({ left: -300, behavior: "smooth" });
+            });
+        });
+    </script>
+    <script>
+    $(document).ready(function () {
+        const searchInput = $('#searchInput');
+        const searchSuggestions = $('#searchSuggestions');
+
+        searchInput.on('input', function () {
+            const query = $(this).val().trim();
+            if (query.length > 0) {
+                $.ajax({
+                    url: '@Url.Action("Search", "Home")',
+                    type: 'GET',
+                    data: { q: query },
+                    success: function (response) {
+                        console.log('Response:', response); // Debug
+                        searchSuggestions.empty();
+                        if (response.length > 0) {
+                            response.forEach(item => {
+                                const suggestion = `
+                                    <a href="@Url.Action("Index", "DetailStory", new { id = "${item._id}" })" class="block px-4 py-2 text-gray-800 dark:text-gray-200 hover:bg-blue-600 hover:text-white flex items-center">
+                                        <img src="${item._image}" alt="${item._title}" class="w-10 h-10 object-cover mr-2" onerror="this.onerror=null;this.src='/content/img/noimage.png';">
+                                        <div>
+                                            <div class="font-bold">${item._title}</div>
+                                            <div class="text-sm text-gray-500 dark:text-gray-400">${item._author_name}</div>
+                                            <div class="text-xs text-gray-500 dark:text-gray-400">${item._genres}</div>
+                                            <div class="text-xs text-gray-500 dark:text-gray-400">Cập nhật: ${item._status}</div>
+                                        </div>
+                                    </a>
+                                `;
+                                searchSuggestions.append(suggestion);
+                            });
+                            searchSuggestions.removeClass('hidden');
+                        } else {
+                            searchSuggestions.addClass('hidden');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error:', error); // Debug
+                        searchSuggestions.addClass('hidden');
+                    }
+                });
+            } else {
+                searchSuggestions.addClass('hidden');
+            }
+        });
+
+        $(document).on('click', function (e) {
+            if (!searchInput.is(e.target) && !searchSuggestions.is(e.target) && searchSuggestions.has(e.target).length === 0) {
+                searchSuggestions.addClass('hidden');
+            }
+        });
+    });
+</script>
+}

@@ -1,0 +1,325 @@
+﻿@model List<web_classicô.Models.ModelViews.Chapter>
+@{
+    Layout = "~/Areas/ad/Views/Shared/_LayoutAdmin.cshtml";
+    System.Diagnostics.Debug.WriteLine($"ViewBag.StoryTypeId in View: {ViewBag.StoryTypeId}");
+}
+
+<h2>Quản lý Chương - @ViewBag.StoryTitle</h2>
+
+<p>
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#chapterModal" data-story-id="@ViewBag.StoryId" data-story-title="@ViewBag.StoryTitle" data-story-type-id="@ViewBag.StoryTypeId">
+        <i class="fas fa-plus"></i> Thêm Chương Mới
+    </button>
+</p>
+
+<table class="table table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Tiêu đề</th>
+            <th>Ngày tạo</th>
+            @if (ViewBag.StoryTypeId == 1) // Truyện chữ
+            {
+                <th>Nội dung</th>
+            }
+            @if (ViewBag.StoryTypeId == 2) // Truyện tranh
+            {
+                <th>Ảnh</th>
+            }
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item._id</td>
+                    <td>@item._title</td>
+                    <td>@item._day_create</td>
+                    @if (ViewBag.StoryTypeId == 1) // Truyện chữ
+                    {
+                        <td>
+                            <button type="button" class="btn btn-info btn-sm view-content-btn" data-toggle="modal" data-target="#contentModal" data-id="@item._id" data-content="@Html.Raw(item._content)">
+                                <i class="fas fa-eye"></i> Xem chi tiết
+                            </button>
+                        </td>
+                    }
+                    @if (ViewBag.StoryTypeId == 2) // Truyện tranh
+                    {
+                        <td>
+                            <button type="button" class="btn btn-info btn-sm view-images-btn" data-toggle="modal" data-target="#imagesModal" data-id="@item._id">
+                                <i class="fas fa-eye"></i> Xem ảnh
+                            </button>
+                        </td>
+                    }
+                    <td>
+                        <button type="button" class="btn btn-warning btn-sm edit-chapter-btn" data-toggle="modal" data-target="#chapterModal"
+                                data-id="@item._id" data-title="@item._title" data-content="@Html.Raw(item._content)" data-story-id="@ViewBag.StoryId" data-story-title="@ViewBag.StoryTitle" data-story-type-id="@ViewBag.StoryTypeId">
+                            <i class="fas fa-edit"></i> Sửa
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm delete-chapter-btn" data-id="@item._id" onclick="confirmDeleteChapter(@item._id)">
+                            <i class="fas fa-trash"></i> Xóa
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="5" class="text-center">Không có chương nào.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<!-- Add/Edit Chapter Modal -->
+<div class="modal fade" id="chapterModal" tabindex="-1" role="dialog" aria-labelledby="chapterModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="chapterModalLabel">Thao tác Chương</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="chapterForm" enctype="multipart/form-data">
+                    <input type="hidden" id="chapterId" name="chapter._id">
+                    <input type="hidden" id="chapterStoryId" name="chapter._story_id">
+                    <input type="hidden" id="chapterAction" name="action">
+                    <input type="hidden" id="chapterStoryTypeId" name="chapter._story_type_id">
+
+                    <div class="form-group">
+                        <label for="chapterTitle">Tiêu đề chương</label>
+                        <input type="text" class="form-control" id="chapterTitle" name="chapter._title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="chapterContent">Nội dung</label>
+                        <textarea id="chapterContent" name="chapter._content" style="width:100%; height:200px;"></textarea>
+                    </div>
+                    <!-- Hiển thị input ảnh chỉ khi là truyện tranh (id 2) -->
+                    @if (ViewBag.StoryTypeId == 2) // Truyện tranh
+                    {
+                        <div class="form-group">
+                            <label for="chapterImages">Ảnh chương (chọn nhiều ảnh cho truyện tranh)</label>
+                            <input type="file" class="form-control-file" id="chapterImages" name="images" multiple accept="image/*">
+                        </div>
+                    }
+                    else // Truyện chữ
+                    {
+                        <p>Chương này thuộc loại truyện chữ, không hỗ trợ upload ảnh.</p>
+                    }
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-primary" id="saveChapter">Lưu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal xem nội dung (cho truyện chữ) -->
+<div class="modal fade" id="contentModal" tabindex="-1" role="dialog" aria-labelledby="contentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <!-- modal-lg cho kích thước lớn -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="contentModalLabel">Nội dung Chương</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                <pre id="chapterContentView" style="white-space: pre-wrap; word-wrap: break-word;"></pre>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal xem ảnh (cho truyện tranh) -->
+<div class="modal fade" id="imagesModal" tabindex="-1" role="dialog" aria-labelledby="imagesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="imagesModalLabel">Ảnh Chương</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="modal-body" id="imagesContainer" style="text-align: center;">
+                <!-- Ảnh sẽ được tải động -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section myscript {
+    <script src="https://cdn.tiny.cloud/1/0nhzltrlklozgrz0uxg5rrbxz8bjep7y45s6uw2z37nm53cp/tinymce/7/tinymce.min.js" referrerpolicy="origin"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            // Khởi tạo TinyMCE cho Chapter Content
+            tinymce.init({
+                selector: '#chapterContent',
+                plugins: ['autolink', 'link', 'lists', 'wordcount'],
+                toolbar: 'undo redo | fontsize | bold italic underline | alignleft aligncenter alignright | numlist bullist | removeformat',
+                fontsize_formats: '8pt 10pt 12pt 14pt 18pt 24pt',
+                height: 200,
+                setup: function (editor) {
+                    editor.on('init', function () {
+                        var content = $('#chapterContent').val() || '';
+                        editor.setContent(content);
+                    });
+                }
+            });
+
+            // Khởi tạo modal Thêm/Sửa Chương
+            $('#chapterModal').on('show.bs.modal', function (event) {
+                var button = $(event.relatedTarget);
+                var action = button.data('toggle') === 'modal' ? (button.data('id') ? 'Edit' : 'Create') : 'Create';
+                var modal = $(this);
+                var form = modal.find('#chapterForm');
+                var saveButton = modal.find('#saveChapter');
+
+                modal.find('#chapterAction').val(action);
+                modal.find('#chapterStoryTypeId').val(button.data('story-type-id') || @ViewBag.StoryId);
+
+                if (action === 'Create') {
+                    modal.find('#chapterModalLabel').text(`Thêm Chương Mới cho "${button.data('story-title') || 'Truyện không tên'}"`);
+                    form[0].reset();
+                    modal.find('#chapterId').val('');
+                    modal.find('#chapterStoryId').val(button.data('story-id') || @ViewBag.StoryId);
+                    saveButton.text('Thêm');
+                } else if (action === 'Edit') {
+                    var id = button.data('id');
+                    var title = button.data('title');
+                    var content = button.data('content') || '';
+                    var storyId = button.data('story-id') || @ViewBag.StoryId;
+
+                    if (!id || !storyId || !title) {
+                        console.log("Missing data for edit:", { id, storyId, title });
+                    }
+
+                    modal.find('#chapterModalLabel').text(`Sửa Chương cho "${button.data('story-title') || 'Truyện không tên'}"`);
+                    modal.find('#chapterId').val(id);
+                    modal.find('#chapterStoryId').val(storyId);
+                    modal.find('#chapterTitle').val(title);
+                    var editor = tinymce.get('chapterContent');
+                    if (editor) {
+                        editor.setContent(content);
+                    }
+                    saveButton.text('Lưu');
+                }
+            });
+
+            // Xử lý lưu Chương
+            $('#saveChapter').click(function () {
+                var editorChapter = tinymce.get('chapterContent');
+                var contentChapter = editorChapter ? editorChapter.getContent() : '';
+
+                var formData = new FormData($('#chapterForm')[0]);
+                formData.append('chapter._content', contentChapter);
+
+                // Kiểm tra và gán lại storyId nếu rỗng
+                var storyId = $('#chapterStoryId').val();
+                if (!storyId) {
+                    $('#chapterStoryId').val(@ViewBag.StoryId);
+                    formData.set('chapter._story_id', @ViewBag.StoryId);
+                    console.log("Forced storyId to:", @ViewBag.StoryId);
+                }
+
+                // Debug dữ liệu gửi đi
+                console.log('Form data being sent: ', {
+                    chapterId: $('#chapterId').val(),
+                    chapterStoryId: $('#chapterStoryId').val(),
+                    chapterTitle: $('#chapterTitle').val(),
+                    imagesCount: $('input[name="images"]')[0]?.files?.length || 0
+                });
+
+                $.ajax({
+                    url: '@Url.Action("SaveChapter", "Story", new { area = "ad" })',
+                    type: 'POST',
+                    data: formData,
+                    contentType: false,
+                    processData: false,
+                    success: function (response) {
+                        if (response.success) {
+                            $('#chapterModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert('Thao tác thất bại: ' + response.message);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.log('Save Chapter error:', xhr.responseText);
+                        alert('Đã xảy ra lỗi khi thêm/sửa chương: ' + error);
+                    }
+                });
+            });
+
+            // Xử lý xem nội dung (truyện chữ)
+            $('.view-content-btn').click(function () {
+                var content = $(this).data('content');
+                $('#chapterContentView').text(content || 'Không có nội dung.');
+                $('#contentModalLabel').text(`Nội dung Chương ${$(this).data('id')}`);
+            });
+
+            // Xử lý xem ảnh (truyện tranh)
+            $('.view-images-btn').click(function () {
+                var chapterId = $(this).data('id');
+                $('#imagesModalLabel').text(`Ảnh Chương ${chapterId}`);
+                $('#imagesContainer').html('<p>Đang tải ảnh...</p>');
+
+                $.ajax({
+                    url: '@Url.Action("GetChapterImages", "Story", new { area = "ad" })',
+                    type: 'GET',
+                    data: { chapterId: chapterId },
+                    success: function (response) {
+                        if (response.success) {
+                            var imagesHtml = response.images.map(img => `<img src="${img}" style="max-width: 100%; max-height: 400px; margin: 10px;" />`).join('');
+                            $('#imagesContainer').html(imagesHtml || '<p>Không có ảnh nào.</p>');
+                        } else {
+                            $('#imagesContainer').html('<p>Lỗi khi tải ảnh: ' + response.message + '</p>');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        $('#imagesContainer').html('<p>Lỗi khi tải ảnh: ' + error + '</p>');
+                    }
+                });
+            });
+
+            // Xử lý xóa chương
+            window.confirmDeleteChapter = function(id) {
+                if (confirm('Bạn có chắc chắn muốn xóa chương này?')) {
+                    $.ajax({
+                        url: '@Url.Action("DeleteChapter", "Story", new { area = "ad" })',
+                        type: 'POST',
+                        data: JSON.stringify({ id: id }),
+                        contentType: 'application/json;charset=utf-8',
+                        success: function (response) {
+                            if (response.success) {
+                                location.reload();
+                            } else {
+                                alert('Xóa thất bại: ' + response.message);
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.log('Delete Chapter error:', xhr.responseText);
+                            alert('Đã xảy ra lỗi khi xóa: ' + error);
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,152 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - BonHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="@Url.Content("~/content/Layout/styles.css")" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40jmhwUa6hJTYWzJlmXg6x1T3lP6xY42v9hR2e6p3rN0A9Qh6J3r5g2F6oG3a5L3o3g3g3g3g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body class="dark:bg-gray-900 dark:text-gray-200">
+    <nav class="navbar py-4">
+        <div class="container mx-auto flex justify-between items-center px-4">
+            <a href="/" class="text-2xl font-bold">Truyện Hub</a>
+            <div class="flex items-center space-x-6">
+                <a href="/" class="text-lg">Trang chủ</a>
+                <div class="relative category-menu">
+                    <a href="/the-loai" class="text-lg">Thể loại</a>
+                    <div class="dropdown-menu hidden absolute top-full left-0 bg-white dark:bg-gray-800 shadow-lg rounded-lg mt-1 z-10">
+                        <div class="category-columns">
+                            @if (ViewBag.Categories != null && ViewBag.Categories.Count > 0)
+                            {
+                                foreach (var category in (List<web_classicô.Models.ModelViews.CategoryMgr>)ViewBag.Categories)
+                                {
+                                    <a href="/the-loai/@category.id" class="block px-4 py-2 text-gray-800 dark:text-gray-200 hover:bg-blue-600 hover:text-white">@category.name</a>
+                                }
+                            }
+                            else
+                            {
+                                <p class="px-4 py-2 text-gray-500 dark:text-gray-400">Không có thể loại</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <a href="@Url.Action("Index", "History")" class="text-lg">Lịch Sử</a>
+                <a href="/truyen-hot" class="text-lg">Truyện hot</a>
+                <div class="relative search-bar">
+                    <input type="text" id="searchInput" placeholder="Tìm kiếm truyện..." class="p-2 border rounded w-64 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white dark:border-gray-600">
+                    <div id="searchSuggestions" class="absolute top-full left-0 w-full bg-white dark:bg-gray-800 shadow-lg rounded-lg mt-1 z-10 hidden">
+                        <!-- Danh sách gợi ý sẽ được thêm động bằng JavaScript -->
+                    </div>
+                </div>
+                <span class="dark-mode-toggle text-lg cursor-pointer" onclick="toggleDarkMode()">🌙</span>
+
+                @{
+                    var currentUser = Session["CurrentUser"] as web_classicô.Models.ModelViews.UserMgr;
+                }
+                @if (currentUser != null)
+                {
+                    <div class="relative user-profile-menu">
+                        <a href="#" class="flex items-center space-x-2 text-white no-underline">
+                            <img src="@Url.Content($"~/uploads/{(string.IsNullOrEmpty(currentUser.image) ? "noimage.png" : currentUser.image)}")"
+                                 alt="@currentUser.name"
+                                 class="w-8 h-8 rounded-full object-cover border-2 border-blue-500"
+                                 onerror="this.onerror=null;this.src='/content/img/noimage.png';" />
+                            <span class="text-lg font-semibold text-blue-300 user-name">@currentUser.name</span>
+                            <i class="fas fa-caret-down text-blue-300"></i>
+                        </a>
+                        <div class="user-dropdown-menu hidden absolute top-full right-0 bg-white dark:bg-gray-800 shadow-lg rounded-lg mt-1 z-10 w-48">
+                            <a href="@Url.Action("Profile", "User")" class="block px-4 py-2 text-gray-800 dark:text-gray-200 hover:bg-blue-600 hover:text-white">
+                                <i class="fas fa-user-circle mr-2"></i> Thông tin
+                            </a>
+                            <a href="@Url.Action("History", "Story")" class="block px-4 py-2 text-gray-800 dark:text-gray-200 hover:bg-blue-600 hover:text-white">
+                                <i class="fas fa-history mr-2"></i> Lịch sử
+                            </a>
+                            <a href="@Url.Action("Logout", "Login")" class="block px-4 py-2 text-red-600 dark:text-red-400 hover:bg-red-700 hover:text-white">
+                                <i class="fas fa-sign-out-alt mr-2"></i> Đăng xuất
+                            </a>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a href="@Url.Action("Login", "Login")" class="ml-4 px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700">
+                        Đăng nhập
+                    </a>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <div class="container body-content mx-auto px-4 py-8">
+        @RenderBody()
+        <hr />
+        <footer class="text-center py-4">
+            <p>© @DateTime.Now.ToString("dd/MM/yyyy")</p>
+        </footer>
+    </div>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("Scripts", required: false)
+    <script src="@Url.Content("~/content/Layout/scripts.js")"></script>
+    <script>
+    $(document).ready(function () {
+        const searchInput = $('#searchInput');
+        const searchSuggestions = $('#searchSuggestions');
+
+        searchInput.on('input', function () {
+            const query = $(this).val().trim();
+            if (query.length > 0) {
+                $.ajax({
+                    url: '@Url.Action("Search", "Home")',
+                    type: 'GET',
+                    data: { q: query },
+                    success: function (response) {
+                        console.log('Response:', response);
+                        searchSuggestions.empty();
+                        if (response.length > 0) {
+                            response.forEach(item => {
+                                console.log('Item:', item);
+                                if (item._id && item._title) { // Chỉ cần _id và _title là đủ để hiển thị
+                                    const suggestion = `
+                                        <a href="@Url.Action("Index", "DetailStory", new { id = "${item._id}" })" class="block px-4 py-2 text-gray-800 dark:text-gray-200 hover:bg-blue-600 hover:text-white flex items-center">
+                                            <img src="${item._image || '/content/img/noimage.png'}" alt="${item._title}" class="w-10 h-10 object-cover mr-2" onerror="this.onerror=null;this.src='/content/img/noimage.png';">
+                                            <div>
+                                                <div class="font-bold">${item._title}</div>
+                                                <div class="text-sm text-gray-500 dark:text-gray-400">${item._author_name || 'Không có tác giả'}</div>
+                                                <div class="text-xs text-gray-500 dark:text-gray-400">${item._category_name || 'Chưa có thể loại'}</div>
+                                                <div class="text-xs text-gray-500 dark:text-gray-400">Cập nhật: ${item._status_name || 'Đang cập nhật'}</div>
+                                            </div>
+                                        </a>
+                                    `;
+                                    searchSuggestions.append(suggestion);
+                                } else {
+                                    console.warn('Dữ liệu item không đầy đủ:', item);
+                                }
+                            });
+                            searchSuggestions.removeClass('hidden');
+                        } else {
+                            searchSuggestions.addClass('hidden');
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error:', error, xhr.responseText);
+                        searchSuggestions.addClass('hidden');
+                    }
+                });
+            } else {
+                searchSuggestions.addClass('hidden');
+            }
+        });
+
+        $(document).on('click', function (e) {
+            if (!searchInput.is(e.target) && !searchSuggestions.is(e.target) && searchSuggestions.has(e.target).length === 0) {
+                searchSuggestions.addClass('hidden');
+            }
+        });
+    });
+    </script>
+</body>
+</html>

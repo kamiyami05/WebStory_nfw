@@ -1,0 +1,510 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="web_storyModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+  <EntityType Name="tbl_author">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_name" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <Property Name="C_information" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="C_image" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <NavigationProperty Name="tbl_story" Relationship="Self.FK_tbl_story_tbl_author" FromRole="tbl_author" ToRole="tbl_story" />
+  </EntityType>
+  <EntityType Name="tbl_category">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_name" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="C_active" Type="Int32" />
+    <NavigationProperty Name="tbl_story" Relationship="Self.FK_tbl_story_tbl_category" FromRole="tbl_category" ToRole="tbl_story" />
+  </EntityType>
+  <EntityType Name="tbl_chapter">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_title" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <Property Name="C_content" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="C_day_create" Type="DateTime" Precision="0" />
+    <Property Name="C_story_id" Type="Int32" />
+    <NavigationProperty Name="tbl_chapter_image" Relationship="Self.FK_tbl_chapter_image_tbl_chapter" FromRole="tbl_chapter" ToRole="tbl_chapter_image" />
+    <NavigationProperty Name="tbl_story" Relationship="Self.FK_tbl_chapter_tbl_story" FromRole="tbl_chapter" ToRole="tbl_story" />
+    <NavigationProperty Name="tbl_chapter_comment" Relationship="Self.FK_tbl_comment_chapter_tbl_chapter" FromRole="tbl_chapter" ToRole="tbl_chapter_comment" />
+    <NavigationProperty Name="tbl_history" Relationship="web_storyModel.FK_tbl_history_chapter" FromRole="tbl_chapter" ToRole="tbl_history" />
+  </EntityType>
+  <EntityType Name="tbl_chapter_comment">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_content" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="C_active" Type="Int32" />
+    <Property Name="C_chapter_id" Type="Int32" />
+    <Property Name="C_user_id" Type="Int64" />
+    <NavigationProperty Name="tbl_chapter" Relationship="Self.FK_tbl_comment_chapter_tbl_chapter" FromRole="tbl_chapter_comment" ToRole="tbl_chapter" />
+    <NavigationProperty Name="tbl_user" Relationship="Self.FK_tbl_comment_chapter_tbl_user" FromRole="tbl_chapter_comment" ToRole="tbl_user" />
+    <Property Name="C_created_at" Type="DateTime" Precision="3" />
+  </EntityType>
+  <EntityType Name="tbl_chapter_image">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_image" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="C_index" Type="Int32" />
+    <Property Name="C_chapter_id" Type="Int32" />
+    <NavigationProperty Name="tbl_chapter" Relationship="Self.FK_tbl_chapter_image_tbl_chapter" FromRole="tbl_chapter_image" ToRole="tbl_chapter" />
+  </EntityType>
+  <EntityType Name="tbl_Level_user">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_level" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="C_score_start" Type="Int32" />
+    <Property Name="C_score_end" Type="Int32" />
+  </EntityType>
+  <EntityType Name="tbl_status">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_title" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="C_active" Type="Int32" />
+    <Property Name="C_group_status_id" Type="Int32" />
+    <NavigationProperty Name="tbl_story" Relationship="Self.FK_tbl_story_tbl_status" FromRole="tbl_status" ToRole="tbl_story" />
+  </EntityType>
+  <EntityType Name="tbl_story">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_title" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <Property Name="C_chapter_number" Type="Int32" />
+    <Property Name="C_introduction" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="C_image" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="C_like_number" Type="Int32" />
+    <Property Name="C_follow_number" Type="Int32" />
+    <Property Name="C_view_number" Type="Decimal" Precision="18" Scale="0" />
+    <Property Name="C_author_id" Type="Int32" />
+    <Property Name="C_status_id" Type="Int32" />
+    <Property Name="C_category_id" Type="Int32" />
+    <Property Name="C_story_type_id" Type="Int32" />
+    <Property Name="C_created_at" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="tbl_author" Relationship="Self.FK_tbl_story_tbl_author" FromRole="tbl_story" ToRole="tbl_author" />
+    <NavigationProperty Name="tbl_category" Relationship="Self.FK_tbl_story_tbl_category" FromRole="tbl_story" ToRole="tbl_category" />
+    <NavigationProperty Name="tbl_chapter" Relationship="Self.FK_tbl_chapter_tbl_story" FromRole="tbl_story" ToRole="tbl_chapter" />
+    <NavigationProperty Name="tbl_status" Relationship="Self.FK_tbl_story_tbl_status" FromRole="tbl_story" ToRole="tbl_status" />
+    <NavigationProperty Name="tbl_story_comment" Relationship="Self.FK_tbl_comment_story_tbl_story" FromRole="tbl_story" ToRole="tbl_story_comment" />
+    <NavigationProperty Name="tbl_story_follow" Relationship="Self.FK_tbl_story_follow_tbl_story" FromRole="tbl_story" ToRole="tbl_story_follow" />
+    <NavigationProperty Name="tbl_story_like" Relationship="Self.FK_tbl_story_like_tbl_story" FromRole="tbl_story" ToRole="tbl_story_like" />
+    <NavigationProperty Name="tbl_story_schedule" Relationship="Self.FK_tbl_story_schedule_tbl_story" FromRole="tbl_story" ToRole="tbl_story_schedule" />
+    <NavigationProperty Name="tbl_story_type" Relationship="Self.FK_tbl_story_tbl_story_type" FromRole="tbl_story" ToRole="tbl_story_type" />
+    <NavigationProperty Name="tbl_history" Relationship="web_storyModel.FK_tbl_history_story" FromRole="tbl_story" ToRole="tbl_history" />
+  </EntityType>
+  <EntityType Name="tbl_story_comment">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_content" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="C_active" Type="Int32" />
+    <Property Name="C_story_id" Type="Int32" />
+    <Property Name="C_user_id" Type="Int64" />
+    <NavigationProperty Name="tbl_story" Relationship="Self.FK_tbl_comment_story_tbl_story" FromRole="tbl_story_comment" ToRole="tbl_story" />
+    <NavigationProperty Name="tbl_user" Relationship="Self.FK_tbl_comment_story_tbl_user" FromRole="tbl_story_comment" ToRole="tbl_user" />
+    <Property Name="C_created_at" Type="DateTime" Precision="3" />
+  </EntityType>
+  <EntityType Name="tbl_story_follow">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_user_id" Type="Int64" />
+    <Property Name="C_story_id" Type="Int32" />
+    <Property Name="day_create" Type="DateTime" Precision="0" />
+    <Property Name="C_folow" Type="Int32" />
+    <NavigationProperty Name="tbl_story" Relationship="Self.FK_tbl_story_follow_tbl_story" FromRole="tbl_story_follow" ToRole="tbl_story" />
+    <NavigationProperty Name="tbl_user" Relationship="Self.FK_tbl_story_follow_tbl_user" FromRole="tbl_story_follow" ToRole="tbl_user" />
+  </EntityType>
+  <EntityType Name="tbl_story_like">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_user_id" Type="Int64" />
+    <Property Name="C_story_id" Type="Int32" />
+    <Property Name="C_day_create" Type="DateTime" Precision="0" />
+    <Property Name="C_like" Type="Int32" />
+    <NavigationProperty Name="tbl_story" Relationship="Self.FK_tbl_story_like_tbl_story" FromRole="tbl_story_like" ToRole="tbl_story" />
+    <NavigationProperty Name="tbl_user" Relationship="Self.FK_tbl_story_like_tbl_user" FromRole="tbl_story_like" ToRole="tbl_user" />
+  </EntityType>
+  <EntityType Name="tbl_story_schedule">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_day" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="C_time" Type="Int32" />
+    <Property Name="tbl_story_id" Type="Int32" />
+    <NavigationProperty Name="tbl_story" Relationship="Self.FK_tbl_story_schedule_tbl_story" FromRole="tbl_story_schedule" ToRole="tbl_story" />
+  </EntityType>
+  <EntityType Name="tbl_story_type">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_title" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="C_active" Type="Int32" />
+    <NavigationProperty Name="tbl_story" Relationship="Self.FK_tbl_story_tbl_story_type" FromRole="tbl_story_type" ToRole="tbl_story" />
+  </EntityType>
+  <EntityType Name="tbl_user">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_name" Type="String" MaxLength="10" FixedLength="true" Unicode="true" />
+    <Property Name="C_image" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+    <Property Name="C_score" Type="Int32" />
+    <Property Name="C_active" Type="Int32" />
+    <Property Name="C_email" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+    <Property Name="C_password" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+    <Property Name="C_role" Type="Boolean" Nullable="false" />
+    <NavigationProperty Name="tbl_chapter_comment" Relationship="Self.FK_tbl_comment_chapter_tbl_user" FromRole="tbl_user" ToRole="tbl_chapter_comment" />
+    <NavigationProperty Name="tbl_story_comment" Relationship="Self.FK_tbl_comment_story_tbl_user" FromRole="tbl_user" ToRole="tbl_story_comment" />
+    <NavigationProperty Name="tbl_story_follow" Relationship="Self.FK_tbl_story_follow_tbl_user" FromRole="tbl_user" ToRole="tbl_story_follow" />
+    <NavigationProperty Name="tbl_story_like" Relationship="Self.FK_tbl_story_like_tbl_user" FromRole="tbl_user" ToRole="tbl_story_like" />
+    <NavigationProperty Name="tbl_history" Relationship="web_storyModel.FK_tbl_history_user" FromRole="tbl_user" ToRole="tbl_history" />
+  </EntityType>
+  <Association Name="FK_tbl_story_tbl_author">
+    <End Role="tbl_author" Type="Self.tbl_author" Multiplicity="0..1" />
+    <End Role="tbl_story" Type="Self.tbl_story" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_author">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story">
+        <PropertyRef Name="C_author_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_story_tbl_category">
+    <End Role="tbl_category" Type="Self.tbl_category" Multiplicity="0..1" />
+    <End Role="tbl_story" Type="Self.tbl_story" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_category">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story">
+        <PropertyRef Name="C_category_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_chapter_image_tbl_chapter">
+    <End Role="tbl_chapter" Type="Self.tbl_chapter" Multiplicity="0..1" />
+    <End Role="tbl_chapter_image" Type="Self.tbl_chapter_image" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_chapter">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_chapter_image">
+        <PropertyRef Name="C_chapter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_chapter_tbl_story">
+    <End Role="tbl_story" Type="Self.tbl_story" Multiplicity="0..1" />
+    <End Role="tbl_chapter" Type="Self.tbl_chapter" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_story">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_chapter">
+        <PropertyRef Name="C_story_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_comment_chapter_tbl_chapter">
+    <End Role="tbl_chapter" Type="Self.tbl_chapter" Multiplicity="0..1" />
+    <End Role="tbl_chapter_comment" Type="Self.tbl_chapter_comment" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_chapter">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_chapter_comment">
+        <PropertyRef Name="C_chapter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_comment_chapter_tbl_user">
+    <End Role="tbl_user" Type="Self.tbl_user" Multiplicity="0..1" />
+    <End Role="tbl_chapter_comment" Type="Self.tbl_chapter_comment" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_user">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_chapter_comment">
+        <PropertyRef Name="C_user_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_story_tbl_status">
+    <End Role="tbl_status" Type="Self.tbl_status" Multiplicity="0..1" />
+    <End Role="tbl_story" Type="Self.tbl_story" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_status">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story">
+        <PropertyRef Name="C_status_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_comment_story_tbl_story">
+    <End Role="tbl_story" Type="Self.tbl_story" Multiplicity="0..1" />
+    <End Role="tbl_story_comment" Type="Self.tbl_story_comment" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_story">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story_comment">
+        <PropertyRef Name="C_story_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_story_follow_tbl_story">
+    <End Role="tbl_story" Type="Self.tbl_story" Multiplicity="0..1" />
+    <End Role="tbl_story_follow" Type="Self.tbl_story_follow" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_story">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story_follow">
+        <PropertyRef Name="C_story_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_story_like_tbl_story">
+    <End Role="tbl_story" Type="Self.tbl_story" Multiplicity="0..1" />
+    <End Role="tbl_story_like" Type="Self.tbl_story_like" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_story">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story_like">
+        <PropertyRef Name="C_story_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_story_schedule_tbl_story">
+    <End Role="tbl_story" Type="Self.tbl_story" Multiplicity="0..1" />
+    <End Role="tbl_story_schedule" Type="Self.tbl_story_schedule" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_story">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story_schedule">
+        <PropertyRef Name="tbl_story_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_story_tbl_story_type">
+    <End Role="tbl_story_type" Type="Self.tbl_story_type" Multiplicity="0..1" />
+    <End Role="tbl_story" Type="Self.tbl_story" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_story_type">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story">
+        <PropertyRef Name="C_story_type_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_comment_story_tbl_user">
+    <End Role="tbl_user" Type="Self.tbl_user" Multiplicity="0..1" />
+    <End Role="tbl_story_comment" Type="Self.tbl_story_comment" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_user">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story_comment">
+        <PropertyRef Name="C_user_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_story_follow_tbl_user">
+    <End Role="tbl_user" Type="Self.tbl_user" Multiplicity="0..1" />
+    <End Role="tbl_story_follow" Type="Self.tbl_story_follow" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_user">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story_follow">
+        <PropertyRef Name="C_user_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_story_like_tbl_user">
+    <End Role="tbl_user" Type="Self.tbl_user" Multiplicity="0..1" />
+    <End Role="tbl_story_like" Type="Self.tbl_story_like" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_user">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_story_like">
+        <PropertyRef Name="C_user_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityContainer Name="web_storyEntities" annotation:LazyLoadingEnabled="true">
+    <EntitySet Name="tbl_author" EntityType="Self.tbl_author" />
+    <EntitySet Name="tbl_category" EntityType="Self.tbl_category" />
+    <EntitySet Name="tbl_chapter" EntityType="Self.tbl_chapter" />
+    <EntitySet Name="tbl_chapter_comment" EntityType="Self.tbl_chapter_comment" />
+    <EntitySet Name="tbl_chapter_image" EntityType="Self.tbl_chapter_image" />
+    <EntitySet Name="tbl_Level_user" EntityType="Self.tbl_Level_user" />
+    <EntitySet Name="tbl_status" EntityType="Self.tbl_status" />
+    <EntitySet Name="tbl_story" EntityType="Self.tbl_story" />
+    <EntitySet Name="tbl_story_comment" EntityType="Self.tbl_story_comment" />
+    <EntitySet Name="tbl_story_follow" EntityType="Self.tbl_story_follow" />
+    <EntitySet Name="tbl_story_like" EntityType="Self.tbl_story_like" />
+    <EntitySet Name="tbl_story_schedule" EntityType="Self.tbl_story_schedule" />
+    <EntitySet Name="tbl_story_type" EntityType="Self.tbl_story_type" />
+    <EntitySet Name="tbl_user" EntityType="Self.tbl_user" />
+    <AssociationSet Name="FK_tbl_story_tbl_author" Association="Self.FK_tbl_story_tbl_author">
+      <End Role="tbl_author" EntitySet="tbl_author" />
+      <End Role="tbl_story" EntitySet="tbl_story" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_story_tbl_category" Association="Self.FK_tbl_story_tbl_category">
+      <End Role="tbl_category" EntitySet="tbl_category" />
+      <End Role="tbl_story" EntitySet="tbl_story" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_chapter_image_tbl_chapter" Association="Self.FK_tbl_chapter_image_tbl_chapter">
+      <End Role="tbl_chapter" EntitySet="tbl_chapter" />
+      <End Role="tbl_chapter_image" EntitySet="tbl_chapter_image" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_chapter_tbl_story" Association="Self.FK_tbl_chapter_tbl_story">
+      <End Role="tbl_story" EntitySet="tbl_story" />
+      <End Role="tbl_chapter" EntitySet="tbl_chapter" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_comment_chapter_tbl_chapter" Association="Self.FK_tbl_comment_chapter_tbl_chapter">
+      <End Role="tbl_chapter" EntitySet="tbl_chapter" />
+      <End Role="tbl_chapter_comment" EntitySet="tbl_chapter_comment" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_comment_chapter_tbl_user" Association="Self.FK_tbl_comment_chapter_tbl_user">
+      <End Role="tbl_user" EntitySet="tbl_user" />
+      <End Role="tbl_chapter_comment" EntitySet="tbl_chapter_comment" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_story_tbl_status" Association="Self.FK_tbl_story_tbl_status">
+      <End Role="tbl_status" EntitySet="tbl_status" />
+      <End Role="tbl_story" EntitySet="tbl_story" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_comment_story_tbl_story" Association="Self.FK_tbl_comment_story_tbl_story">
+      <End Role="tbl_story" EntitySet="tbl_story" />
+      <End Role="tbl_story_comment" EntitySet="tbl_story_comment" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_story_follow_tbl_story" Association="Self.FK_tbl_story_follow_tbl_story">
+      <End Role="tbl_story" EntitySet="tbl_story" />
+      <End Role="tbl_story_follow" EntitySet="tbl_story_follow" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_story_like_tbl_story" Association="Self.FK_tbl_story_like_tbl_story">
+      <End Role="tbl_story" EntitySet="tbl_story" />
+      <End Role="tbl_story_like" EntitySet="tbl_story_like" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_story_schedule_tbl_story" Association="Self.FK_tbl_story_schedule_tbl_story">
+      <End Role="tbl_story" EntitySet="tbl_story" />
+      <End Role="tbl_story_schedule" EntitySet="tbl_story_schedule" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_story_tbl_story_type" Association="Self.FK_tbl_story_tbl_story_type">
+      <End Role="tbl_story_type" EntitySet="tbl_story_type" />
+      <End Role="tbl_story" EntitySet="tbl_story" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_comment_story_tbl_user" Association="Self.FK_tbl_comment_story_tbl_user">
+      <End Role="tbl_user" EntitySet="tbl_user" />
+      <End Role="tbl_story_comment" EntitySet="tbl_story_comment" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_story_follow_tbl_user" Association="Self.FK_tbl_story_follow_tbl_user">
+      <End Role="tbl_user" EntitySet="tbl_user" />
+      <End Role="tbl_story_follow" EntitySet="tbl_story_follow" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_story_like_tbl_user" Association="Self.FK_tbl_story_like_tbl_user">
+      <End Role="tbl_user" EntitySet="tbl_user" />
+      <End Role="tbl_story_like" EntitySet="tbl_story_like" />
+    </AssociationSet>
+    <EntitySet Name="tbl_history" EntityType="web_storyModel.tbl_history" />
+    <AssociationSet Name="FK_tbl_history_chapter" Association="web_storyModel.FK_tbl_history_chapter">
+      <End Role="tbl_chapter" EntitySet="tbl_chapter" />
+      <End Role="tbl_history" EntitySet="tbl_history" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_history_story" Association="web_storyModel.FK_tbl_history_story">
+      <End Role="tbl_story" EntitySet="tbl_story" />
+      <End Role="tbl_history" EntitySet="tbl_history" />
+    </AssociationSet>
+    <AssociationSet Name="FK_tbl_history_user" Association="web_storyModel.FK_tbl_history_user">
+      <End Role="tbl_user" EntitySet="tbl_user" />
+      <End Role="tbl_history" EntitySet="tbl_history" />
+    </AssociationSet>
+    <EntitySet Name="sysdiagrams" EntityType="web_storyModel.sysdiagram" />
+  </EntityContainer>
+  <EntityType Name="tbl_history">
+    <Key>
+      <PropertyRef Name="C_id" />
+    </Key>
+    <Property Name="C_id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="C_user_id" Type="Int64" Nullable="false" />
+    <Property Name="C_story_id" Type="Int32" Nullable="false" />
+    <Property Name="C_chapter_id" Type="Int32" />
+    <Property Name="C_read_time" Type="DateTime" Precision="3" />
+    <Property Name="C_position" Type="Int32" />
+    <NavigationProperty Name="tbl_chapter" Relationship="web_storyModel.FK_tbl_history_chapter" FromRole="tbl_history" ToRole="tbl_chapter" />
+    <NavigationProperty Name="tbl_story" Relationship="web_storyModel.FK_tbl_history_story" FromRole="tbl_history" ToRole="tbl_story" />
+    <NavigationProperty Name="tbl_user" Relationship="web_storyModel.FK_tbl_history_user" FromRole="tbl_history" ToRole="tbl_user" />
+  </EntityType>
+  <Association Name="FK_tbl_history_chapter">
+    <End Type="web_storyModel.tbl_chapter" Role="tbl_chapter" Multiplicity="0..1" />
+    <End Type="web_storyModel.tbl_history" Role="tbl_history" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_chapter">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_history">
+        <PropertyRef Name="C_chapter_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_history_story">
+    <End Type="web_storyModel.tbl_story" Role="tbl_story" Multiplicity="1" />
+    <End Type="web_storyModel.tbl_history" Role="tbl_history" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_story">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_history">
+        <PropertyRef Name="C_story_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_tbl_history_user">
+    <End Type="web_storyModel.tbl_user" Role="tbl_user" Multiplicity="1" />
+    <End Type="web_storyModel.tbl_history" Role="tbl_history" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="tbl_user">
+        <PropertyRef Name="C_id" />
+      </Principal>
+      <Dependent Role="tbl_history">
+        <PropertyRef Name="C_user_id" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityType Name="sysdiagram">
+    <Key>
+      <PropertyRef Name="diagram_id" />
+    </Key>
+    <Property Name="name" Type="String" Nullable="false" MaxLength="128" FixedLength="false" Unicode="true" />
+    <Property Name="principal_id" Type="Int32" Nullable="false" />
+    <Property Name="diagram_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="version" Type="Int32" />
+    <Property Name="definition" Type="Binary" MaxLength="Max" FixedLength="false" />
+  </EntityType>
+</Schema>
